@@ -213,6 +213,61 @@ select:focus,input[type="number"]:focus{border-color:rgba(249,115,22,0.65);box-s
 }
 .check-pill input{accent-color:#f97316;cursor:pointer}
 .notes-help b{color:var(--accent-tint);font-weight:650}
+/* Per-mode training options bar directly above .prompt-bar */
+.mode-opts{
+  display:flex;flex-direction:column;gap:6px;width:100%;
+  padding:2px 0;
+}
+.opt-row{
+  display:flex;align-items:center;gap:6px;flex-wrap:nowrap;
+  overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;
+  padding:4px 6px;border-radius:10px;width:100%;box-sizing:border-box;
+  background:rgba(255,255,255,0.03);border:1px solid var(--line-soft);
+}
+.opt-row::-webkit-scrollbar{display:none}
+.opt-label{
+  flex-shrink:0;font-size:10px;font-weight:750;text-transform:uppercase;
+  letter-spacing:.07em;color:var(--muted);padding:0 4px;white-space:nowrap;
+}
+.mode-chip{
+  padding:4px 9px;border-radius:999px;border:1px solid var(--line);
+  background:rgba(255,255,255,0.04);color:var(--muted);
+  font-size:11px;font-weight:650;white-space:nowrap;flex-shrink:0;
+  transition:all .14s var(--ease);
+}
+.mode-chip:hover{border-color:rgba(249,115,22,0.42);color:var(--fg);background:var(--p2)}
+.mode-chip.on{
+  background:var(--accent-soft);border-color:rgba(249,115,22,0.52);color:var(--accent-tint);
+}
+/* Expandable categorized Quality window inside #modeOpts */
+.opt-details{
+  border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid var(--line-soft);
+  overflow:hidden;
+}
+.opt-summary{
+  list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:6px 10px;cursor:pointer;user-select:none;font-size:11.5px;font-weight:650;
+  transition:background .15s var(--ease);
+}
+.opt-summary::-webkit-details-marker{display:none}
+.opt-summary:hover{background:rgba(255,255,255,0.04)}
+.opt-summary-left{display:flex;align-items:center;gap:8px;min-width:0}
+.opt-summary-val{
+  color:var(--accent-tint);font-weight:700;font-size:11px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px;
+}
+.opt-chev{font-size:11px;color:var(--muted);transition:transform .25s var(--ease);flex-shrink:0}
+.opt-details[open] .opt-chev{transform:rotate(180deg);color:var(--accent-tint)}
+.opt-panel{
+  display:flex;flex-direction:column;gap:8px;
+  padding:8px 10px 10px;border-top:1px solid var(--line-soft);
+}
+.opt-cat{display:flex;flex-direction:column;gap:4px}
+.opt-cat-title{
+  font-size:9.5px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;
+  color:var(--muted);padding-left:2px;
+}
+.opt-cat-chips{display:flex;flex-wrap:wrap;gap:5px}
 .metrics{display:flex;align-items:center;gap:14px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
 .metrics b{color:var(--fg);font-weight:800}
 
@@ -361,6 +416,42 @@ select:focus,input[type="number"]:focus{border-color:rgba(249,115,22,0.65);box-s
   color:#1a0b02;font-weight:800;
   box-shadow:inset 0 1px 2px rgba(255,255,255,0.65),0 0 12px rgba(249,115,22,0.55);
 }
+.fret.ref-3 .dot{
+  background:rgba(52,211,153,0.24);color:#a7f3d0;
+  border:1px solid rgba(52,211,153,0.58);
+}
+.fret.ref-5 .dot{
+  background:rgba(56,189,248,0.22);color:#bae6fd;
+  border:1px solid rgba(56,189,248,0.55);
+}
+.fret.ref-7 .dot{
+  background:rgba(167,139,250,0.24);color:#ddd6fe;
+  border:1px solid rgba(167,139,250,0.58);
+}
+.fret.ref-ext .dot{
+  background:rgba(251,191,36,0.20);color:#fde68a;
+  border:1px solid rgba(251,191,36,0.52);
+}
+/* Unique color for every chromatic note / degree (0–11) */
+.fret.ref-pc-0 .dot{background:radial-gradient(circle at 30% 26%,#ffedd5 0%,#fb923c 55%,#ea580c 100%);color:#1a0b02;font-weight:800;box-shadow:inset 0 1px 2px rgba(255,255,255,0.65),0 0 12px rgba(249,115,22,0.55)}
+.fret.ref-pc-1 .dot{background:rgba(244,63,94,0.26);color:#fecdd3;border:1px solid rgba(244,63,94,0.65)}
+.fret.ref-pc-2 .dot{background:rgba(251,191,36,0.26);color:#fde68a;border:1px solid rgba(251,191,36,0.65)}
+.fret.ref-pc-3 .dot{background:rgba(16,185,129,0.26);color:#a7f3d0;border:1px solid rgba(16,185,129,0.65)}
+.fret.ref-pc-4 .dot{background:rgba(52,211,153,0.28);color:#d1fae5;border:1px solid rgba(52,211,153,0.70)}
+.fret.ref-pc-5 .dot{background:rgba(20,184,166,0.26);color:#99f6e4;border:1px solid rgba(20,184,166,0.65)}
+.fret.ref-pc-6 .dot{background:rgba(6,182,212,0.26);color:#a5f3fc;border:1px solid rgba(6,182,212,0.65)}
+.fret.ref-pc-7 .dot{background:rgba(56,189,248,0.26);color:#bae6fd;border:1px solid rgba(56,189,248,0.65)}
+.fret.ref-pc-8 .dot{background:rgba(99,102,241,0.28);color:#c7d2fe;border:1px solid rgba(99,102,241,0.65)}
+.fret.ref-pc-9 .dot{background:rgba(139,92,246,0.28);color:#ddd6fe;border:1px solid rgba(139,92,246,0.65)}
+.fret.ref-pc-10 .dot{background:rgba(192,132,252,0.28);color:#f3e8ff;border:1px solid rgba(192,132,252,0.65)}
+.fret.ref-pc-11 .dot{background:rgba(232,121,249,0.28);color:#fae8ff;border:1px solid rgba(232,121,249,0.65)}
+.fret.ref-dim .dot{opacity:.24}
+.ref-legend{
+  display:flex;flex-wrap:wrap;gap:8px;align-items:center;
+  font-size:10.5px;color:var(--muted);padding-top:2px;
+}
+.ref-legend span{display:inline-flex;align-items:center;gap:4px}
+.ref-legend i{width:8px;height:8px;border-radius:50%;display:inline-block}
 .fret.selected .dot{
   background:radial-gradient(circle at 30% 26%,#ffedd5 0%,#fb923c 52%,#ea580c 100%);
   color:#1a0b02;transform:scale(1.08);
@@ -538,7 +629,6 @@ kbd{
         <button type="button" data-mode="name">Name it</button>
         <button type="button" data-mode="chords">Chords</button>
         <button type="button" data-mode="scales">Scales</button>
-        <button type="button" data-mode="modes">Modes</button>
         <button type="button" data-mode="intervals">Intervals</button>
       </nav>
       <div class="session-btns">
@@ -549,13 +639,15 @@ kbd{
       </div>
     </div>
 
-    <div class="notes-opts" id="notesOpts">
+    <div class="notes-opts" id="notesOpts" style="display:none">
       <label class="check-pill">
         <input type="checkbox" id="selectAll">
         Select all locations
       </label>
       <span class="notes-help"><b>Off:</b> one spot finishes the round. <b>On:</b> find every occurrence across active strings in <em>any</em> order.</span>
     </div>
+
+    <div class="mode-opts" id="modeOpts" aria-label="Mode training options"></div>
 
     <div class="prompt-bar">
       <div class="prompt-text" id="promptText">Free Play</div>
@@ -682,23 +774,74 @@ kbd{
   };
 
   const CHORDS = {
-    'Major': [0,4,7],
-    'Minor': [0,3,7],
-    'Dom 7': [0,4,7,10],
-    'Maj 7': [0,4,7,11],
-    'Min 7': [0,3,7,10],
-    'Dim':   [0,3,6],
-    'Sus4':  [0,5,7]
+    'Major':    [0,4,7],
+    'Minor':    [0,3,7],
+    'Dim':      [0,3,6],
+    'Aug':      [0,4,8],
+    '5 (Power)':[0,7],
+    'Sus2':     [0,2,7],
+    'Sus4':     [0,5,7],
+    '6':        [0,4,7,9],
+    'm6':       [0,3,7,9],
+    'add9':     [0,2,4,7],
+    'm(add9)':  [0,2,3,7],
+    'Dom 7':    [0,4,7,10],
+    'Maj 7':    [0,4,7,11],
+    'Min 7':    [0,3,7,10],
+    'm7b5':     [0,3,6,10],
+    'dim7':     [0,3,6,9],
+    'mMaj7':    [0,3,7,11],
+    '7sus4':    [0,5,7,10],
+    'aug7':     [0,4,8,10],
+    '9':        [0,2,4,7,10],
+    'Maj9':     [0,2,4,7,11],
+    'm9':       [0,2,3,7,10]
   };
-
+  const CHORD_CATS = [
+    { title:'Triads & Power',    items:['Major','Minor','Dim','Aug','5 (Power)'] },
+    { title:'Suspended',         items:['Sus2','Sus4','7sus4'] },
+    { title:'6th & Add Chords',  items:['6','m6','add9','m(add9)'] },
+    { title:'7th Chords (4-note)', items:['Dom 7','Maj 7','Min 7','m7b5','dim7','mMaj7','aug7'] },
+    { title:'Extended / Color',  items:['9','Maj9','m9'] }
+  ];
+  const INVERSIONS = [
+    { id:'all',  label:'All' },
+    { id:'root', label:'Root pos', idx:0 },
+    { id:'1st',  label:'1st inv',  idx:1 },
+    { id:'2nd',  label:'2nd inv',  idx:2 },
+    { id:'3rd',  label:'3rd inv',  idx:3 }
+  ];
+  const SCALE_CATS = [
+    { title:'Core Scales',        items:['Major (Ionian)','Aeolian (Minor)','Harmonic Minor','Melodic Minor'] },
+    { title:'Pentatonic & Blues', items:['Major Pentatonic','Minor Pentatonic','Blues'] },
+    { title:'Modes',              items:['Major (Ionian)','Dorian','Phrygian','Lydian','Mixolydian','Aeolian (Minor)','Locrian'] }
+  ];
+  const INTERVAL_GROUPS = {
+    'All':     [1,2,3,4,5,6,7,8,9,10,11,12],
+    '2nds':    [1,2],
+    '3rds':    [3,4],
+    '4th/5th': [5,7],
+    '6ths':    [8,9],
+    '7ths':    [10,11],
+    'Octave':  [12]
+  };
   const MODES_INFO = [
-    { name:'Ionian',     iv:[0,2,4,5,7,9,11], char:'Bright major (nat 4, maj 7)' },
-    { name:'Dorian',     iv:[0,2,3,5,7,9,10], char:'Minor with bright nat 6' },
-    { name:'Phrygian',   iv:[0,1,3,5,7,8,10], char:'Dark minor with b2' },
-    { name:'Lydian',     iv:[0,2,4,6,7,9,11], char:'Dreamy major with #4' },
-    { name:'Mixolydian', iv:[0,2,4,5,7,9,10], char:'Dominant major with b7' },
-    { name:'Aeolian',    iv:[0,2,3,5,7,8,10], char:'Natural minor (b3, b6, b7)' },
-    { name:'Locrian',    iv:[0,1,3,5,6,8,10], char:'Diminished (b2, b5, b7)' }
+    { name:'Ionian',     iv:[0,2,4,5,7,9,11], char:'Major scale (bright, stable)' },
+    { name:'Dorian',     iv:[0,2,3,5,7,9,10], char:'Minor with natural 6 (jazzy, cool)' },
+    { name:'Phrygian',   iv:[0,1,3,5,7,8,10], char:'Minor with b2 (Spanish, dark)' },
+    { name:'Lydian',     iv:[0,2,4,6,7,9,11], char:'Major with #4 (dreamy, bright)' },
+    { name:'Mixolydian', iv:[0,2,4,5,7,9,10], char:'Major with b7 (bluesy, dominant)' },
+    { name:'Aeolian',    iv:[0,2,3,5,7,8,10], char:'Natural minor (sad, resolved)' },
+    { name:'Locrian',    iv:[0,1,3,5,6,8,10], char:'Diminished b2 & b5 (tense, unstable)' }
+  ];
+  const ROOT_CHOICES = [
+    { id:'random', label:'Random', pc:null },
+    { id:'0',  label:'C',  pc:0 },  { id:'1',  label:'C#', pc:1 },
+    { id:'2',  label:'D',  pc:2 },  { id:'3',  label:'Eb', pc:3 },
+    { id:'4',  label:'E',  pc:4 },  { id:'5',  label:'F',  pc:5 },
+    { id:'6',  label:'F#', pc:6 },  { id:'7',  label:'G',  pc:7 },
+    { id:'8',  label:'Ab', pc:8 },  { id:'9',  label:'A',  pc:9 },
+    { id:'10', label:'Bb', pc:10 }, { id:'11', label:'B',  pc:11 }
   ];
 
   const INTERVALS = [
@@ -735,22 +878,42 @@ kbd{
         hits: raw.hits || 0,
         bestStreak: raw.bestStreak || 0,
         minutes: raw.minutes || 0,
-        weak: raw.weak || {}
+        weak: raw.weak || {},
+        opts: raw.opts || {}
       };
     } catch {
-      return { attempts:0, hits:0, bestStreak:0, minutes:0, weak:{} };
+      return { attempts:0, hits:0, bestStreak:0, minutes:0, weak:{}, opts:{} };
     }
   }
   const db = loadDB();
   function saveDB() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); } catch {}
+    try {
+      db.opts = {
+        nameRange: state.nameRange,
+        nameAccidentals: state.nameAccidentals,
+        drillRoots: state.drillRoots,
+        stringFilters: state.stringFilters,
+        chordQualities: state.chordQualities,
+        chordVoicings: state.chordVoicings,
+        chordInvs: state.chordInvs,
+        scaleFilters: state.scaleFilters,
+        modeFilters: state.modeFilters,
+        intervalGroups: state.intervalGroups,
+        intervalDir: state.intervalDir
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+    } catch {}
   }
+
+  // Normalize saved single/array option to array
+  const toArr = (v, fallback) => Array.isArray(v) && v.length ? v : (v !== undefined ? [String(v)] : fallback);
 
   // App State
   const state = {
     tuningId: 'std',
     maxFret: 12,
     stringFilter: 'all',
+    stringFilters: toArr(db.opts && db.opts.stringFilters, ['all']),
     lefty: false,
     showNotes: false,
     useFlats: false,
@@ -764,6 +927,21 @@ kbd{
     degreeRoot: 0,
     markMode: false,
     mode: 'notes',
+    // Per-mode training options (arrays support multi-select)
+    nameRange: (db.opts && db.opts.nameRange) || '12',
+    nameAccidentals: (db.opts && db.opts.nameAccidentals) || 'all',
+    drillRoots: toArr(db.opts && (db.opts.drillRoots || db.opts.drillRoot), ['random']),
+    chordQualities: toArr(db.opts && (db.opts.chordQualities || db.opts.chordQuality), ['Major']).filter(x => x === 'All' || CHORDS[x]),
+    chordVoicings: toArr(db.opts && (db.opts.chordVoicings || db.opts.chordVoicing), ['All']),
+    chordInvs: toArr(db.opts && (db.opts.chordInvs || db.opts.chordInv), ['all']),
+    scaleFilters: toArr(db.opts && (db.opts.scaleFilters || db.opts.scaleFilter), ['Major (Ionian)']).filter(x => x === 'All' || SCALES[x]),
+    modeFilters: toArr(db.opts && (db.opts.modeFilters || db.opts.modeFilter), ['All']),
+    intervalGroups: toArr(db.opts && (db.opts.intervalGroups || db.opts.intervalGroup), ['All']),
+    intervalDir: (db.opts && db.opts.intervalDir) || 'Both',
+    chordQualOpen: false,
+    scaleQualOpen: false,
+    rootOptOpen: false,
+    intervalOptOpen: false,
     active: false,
     paused: false,
     q: null,
@@ -771,6 +949,7 @@ kbd{
     refTab: 'shapes',
     refRoot: 0,
     refOverlay: null,
+    refBox: 'all',
     score: 0,
     streak: 0,
     roundHits: 0,
@@ -790,9 +969,25 @@ kbd{
   const labelOf = (pc, root = state.degreeRoot) => state.degreeMode ? degOf(pc, root) : nameOf(pc);
   const ordinal = n => ({ 1:'1st', 2:'2nd', 3:'3rd' }[n] || `${n}th`);
   const keyOf = (s, f) => `${s}:${f}`;
-  const activeStrings = () => state.stringFilter === 'all' ? [0,1,2,3,4,5] : [Number(state.stringFilter)];
+  const activeStrings = () => {
+    if (state.stringFilters.includes('all') || !state.stringFilters.length) return [0,1,2,3,4,5];
+    return state.stringFilters.map(Number).filter(n => n >= 0 && n <= 5);
+  };
+  const pickRoot = () => {
+    if (state.drillRoots.includes('random') || !state.drillRoots.length) return Math.floor(Math.random() * 12);
+    const pick = state.drillRoots[Math.floor(Math.random() * state.drillRoots.length)];
+    return Number(pick);
+  };
 
-  // AudioContext + Karplus-Strong Guitar Synth
+  // Toggle helper for multi-select chip arrays
+  function toggleMulti(arr, val, allVal) {
+    if (val === allVal) return [allVal];
+    let next = arr.filter(x => x !== allVal);
+    if (next.includes(val)) next = next.filter(x => x !== val);
+    else next.push(val);
+    return next.length ? next : [allVal];
+  }
+
   let actx = null;
   function getCtx() {
     if (!actx) {
@@ -852,6 +1047,56 @@ kbd{
       return { s, f };
     }).sort((a, b) => up ? a.s - b.s : b.s - a.s);
     items.forEach((it, idx) => setTimeout(() => playPluck(it.s, it.f), idx * 48));
+  }
+
+  // Detect chord name from currently marked fretboard notes
+  function detectMarkedChord() {
+    if (state.marks.size < 2) return null;
+    const notes = [...state.marks].map(k => {
+      const [s, f] = k.split(':').map(Number);
+      return { s, f, midi: midiAt(s, f), pc: pcAt(s, f) };
+    }).sort((a, b) => a.midi - b.midi);
+    const bassPc = notes[0].pc;
+    const pcs = [...new Set(notes.map(n => n.pc))];
+    if (pcs.length < 2) return null;
+
+    if (pcs.length === 2) {
+      const iv = ((pcs[1] - pcs[0]) % 12 + 12) % 12;
+      const ivInfo = INTERVALS.find(x => x.sem === iv);
+      if (ivInfo) {
+        return {
+          name: `${ivInfo.name} (${ivInfo.abbr})`,
+          sub: `${ivInfo.sem} semitone${ivInfo.sem === 1 ? '' : 's'} · ${nameOf(pcs[0])} → ${nameOf(pcs[1])}`
+        };
+      }
+      return null;
+    }
+
+    if (pcs.length === 1) {
+      const diff = notes[notes.length - 1].midi - notes[0].midi;
+      if (diff === 12) return { name: 'Octave (P8)', sub: `12 semitones · ${nameOf(pcs[0])}` };
+      if (diff > 12 && diff % 12 === 0) return { name: `${diff / 12} Octaves`, sub: `${diff} semitones · ${nameOf(pcs[0])}` };
+      return { name: 'Unison (P1)', sub: `0 semitones · ${nameOf(pcs[0])}` };
+    }
+
+    const matches = [];
+    for (const root of pcs) {
+      const rel = pcs.map(p => ((p - root) % 12 + 12) % 12).sort((a, b) => a - b);
+      for (const [cname, ivs] of Object.entries(CHORDS)) {
+        if (ivs.length === rel.length && ivs.every((v, i) => v === rel[i])) {
+          const isRootBass = bassPc === root;
+          const label = isRootBass ? `${nameOf(root)} ${cname}` : `${nameOf(root)} ${cname} / ${nameOf(bassPc)}`;
+          matches.push({ name: label, root, ivs, score: isRootBass ? 2 : 1 });
+        }
+      }
+    }
+    if (!matches.length) return { name: 'Custom / Unknown chord', sub: `Notes: ${pcs.map(nameOf).join(' · ')}` };
+    matches.sort((a, b) => b.score - a.score);
+    const best = matches[0];
+    return {
+      name: best.name,
+      sub: `Degrees: ${best.ivs.map(i => DEGREE_LABELS[i % 12]).join(' · ')} · Notes: ${pcs.map(nameOf).join(' · ')}`
+    };
   }
 
   // Lookahead Web Audio Metronome
@@ -1190,8 +1435,18 @@ kbd{
         $('promptSub').textContent = `${ordinal(s + 1)} string (${curTuning().names[s]})`;
       }
     } else if (state.mode === 'name') {
-      const f = Math.floor(Math.random() * (state.maxFret + 1));
-      const npc = pcAt(s, f);
+      const maxF = state.nameRange === '5' ? Math.min(5, state.maxFret)
+                 : state.nameRange === 'all' ? state.maxFret
+                 : Math.min(12, state.maxFret);
+      const NATURALS = new Set([0,2,4,5,7,9,11]);
+      let f = Math.floor(Math.random() * (maxF + 1));
+      let npc = pcAt(s, f);
+      if (state.nameAccidentals === 'naturals') {
+        for (let tries = 0; tries < 24 && !NATURALS.has(npc); tries++) {
+          f = Math.floor(Math.random() * (maxF + 1));
+          npc = pcAt(s, f);
+        }
+      }
       state.q = {
         type:'name', targetPc:npc, targetString:s, highlightKey:keyOf(s, f),
         foundKeys:new Set(), wrongKeys:new Set(), revealed:new Set(), done:false
@@ -1202,49 +1457,63 @@ kbd{
       renderNoteChoices();
       $('noteChoices').classList.add('on');
     } else if (state.mode === 'chords') {
-      const names = Object.keys(CHORDS);
-      const cname = names[Math.floor(Math.random() * names.length)];
-      const root = Math.floor(Math.random() * 12);
-      const pcs = new Set(CHORDS[cname].map(i => (root + i) % 12));
+      const pool = (state.chordQualities.includes('All') || !state.chordQualities.length)
+        ? Object.keys(CHORDS)
+        : state.chordQualities.filter(q => CHORDS[q]);
+      const finalPool = pool.length ? pool : ['Major'];
+      const cname = finalPool[Math.floor(Math.random() * finalPool.length)];
+      const ivs = CHORDS[cname];
+      const root = pickRoot();
+      const pcs = new Set(ivs.map(i => (root + i) % 12));
+      const invPool = state.chordInvs.includes('all')
+        ? INVERSIONS
+        : INVERSIONS.filter(x => state.chordInvs.includes(x.id));
+      const invObj = (invPool.length ? invPool : INVERSIONS)[Math.floor(Math.random() * (invPool.length || INVERSIONS.length))];
+      const bassIdx = invObj.idx !== undefined ? invObj.idx % ivs.length : 0;
+      const bassPc = (root + ivs[bassIdx]) % 12;
+      const invLabel = invObj.id === 'all' || invObj.id === 'root' ? 'Root pos' : `${invObj.label} (${nameOf(bassPc)} bass)`;
       state.q = {
-        type:'chords', root, cname, pcs, foundPcs:new Set(),
+        type:'chords', root, cname, pcs, bassPc, invLabel, foundPcs:new Set(),
         foundKeys:new Set(), wrongKeys:new Set(), revealed:new Set(), done:false
       };
       $('promptText').textContent = `Build ${nameOf(root)} ${cname}`;
-      $('promptSub').textContent = `Tap any frets containing all ${pcs.size} tones (${[...pcs].map(nameOf).join(' · ')}).`;
+      const degList = ivs.map(i => DEGREE_LABELS[i % 12]).join(' · ');
+      $('promptSub').textContent = `${invLabel} · Tap all ${pcs.size} degrees (${degList}).`;
     } else if (state.mode === 'scales') {
-      const names = Object.keys(SCALES);
-      const sname = names[Math.floor(Math.random() * Math.min(6, names.length))];
-      const root = Math.floor(Math.random() * 12);
+      const pool = (state.scaleFilters.includes('All') || !state.scaleFilters.length)
+        ? Object.keys(SCALES)
+        : state.scaleFilters.filter(sc => SCALES[sc]);
+      const finalPool = pool.length ? pool : ['Major (Ionian)'];
+      const sname = finalPool[Math.floor(Math.random() * finalPool.length)];
+      const root = pickRoot();
       const ivs = SCALES[sname];
       const degIdx = 1 + Math.floor(Math.random() * (ivs.length - 1));
       const targetPc = (root + ivs[degIdx]) % 12;
+      const modeInfo = MODES_INFO.find(m => sname.includes(m.name));
       state.q = {
         type:'scales', root, targetPc, targetString:s,
         foundKeys:new Set(), wrongKeys:new Set(), revealed:new Set(), done:false
       };
       $('promptText').textContent = `${nameOf(root)} ${sname}: find degree ${degIdx + 1}`;
-      $('promptSub').textContent = `Tap any matching note on frets 0–${state.maxFret}.`;
-    } else if (state.mode === 'modes') {
-      const m = MODES_INFO[Math.floor(Math.random() * MODES_INFO.length)];
-      const root = Math.floor(Math.random() * 12);
-      const targetPc = (root + m.iv[m.iv.length - 1]) % 12;
-      state.q = {
-        type:'modes', root, targetPc, targetString:s,
-        foundKeys:new Set(), wrongKeys:new Set(), revealed:new Set(), done:false
-      };
-      $('promptText').textContent = `${nameOf(root)} ${m.name}`;
-      $('promptSub').textContent = `${m.char} — tap its 7th degree.`;
+      $('promptSub').textContent = modeInfo
+        ? `${modeInfo.char} · Tap on frets 0–${state.maxFret}.`
+        : `Tap any matching note on frets 0–${state.maxFret}.`;
     } else if (state.mode === 'intervals') {
-      const root = Math.floor(Math.random() * 12);
-      const iv = INTERVALS[1 + Math.floor(Math.random() * (INTERVALS.length - 1))];
-      const targetPc = (root + iv.sem) % 12;
+      const root = pickRoot();
+      const gList = state.intervalGroups.includes('All') ? ['All'] : state.intervalGroups;
+      const sems = [...new Set(gList.flatMap(g => INTERVAL_GROUPS[g] || INTERVAL_GROUPS.All))];
+      const sem = sems[Math.floor(Math.random() * sems.length)];
+      const iv = INTERVALS.find(x => x.sem === sem) || INTERVALS[7];
+      const dir = state.intervalDir === 'Both'
+        ? (Math.random() < 0.5 ? 'Ascending' : 'Descending')
+        : state.intervalDir;
+      const targetPc = dir === 'Descending' ? (root - iv.sem + 12) % 12 : (root + iv.sem) % 12;
       state.q = {
         type:'intervals', root, targetPc, targetString:s,
         foundKeys:new Set(), wrongKeys:new Set(), revealed:new Set(), done:false
       };
-      $('promptText').textContent = `${iv.name} above ${nameOf(root)}`;
-      $('promptSub').textContent = `Interval ${iv.abbr} (${iv.sem} semitones).`;
+      $('promptText').textContent = `${iv.name} ${dir === 'Descending' ? 'below' : 'above'} ${nameOf(root)}`;
+      $('promptSub').textContent = `${dir} · Interval ${iv.abbr} (${iv.sem} semitones).`;
     }
     renderBoard();
   }
@@ -1268,17 +1537,18 @@ kbd{
     const q = state.q;
     const k = keyOf(s, f);
     const pc = pcAt(s, f);
+    const deg = degOf(pc, q.root);
     if (q.pcs.has(pc)) {
       q.foundKeys.add(k);
       q.foundPcs.add(pc);
-      setFeedback(`Chord tone ${nameOf(pc)} (${q.foundPcs.size}/${q.pcs.size})`, 'good');
+      setFeedback(`Chord tone ${deg} (${q.foundPcs.size}/${q.pcs.size})`, 'good');
       renderBoard();
       if (q.foundPcs.size >= q.pcs.size) {
         finish(true, `${nameOf(q.root)} ${q.cname} complete!`);
       }
     } else {
       q.wrongKeys.add(k);
-      finish(false, `${nameOf(pc)} is not in ${nameOf(q.root)} ${q.cname}.`);
+      finish(false, `${deg} is not in ${nameOf(q.root)} ${q.cname}.`);
     }
   }
 
@@ -1295,6 +1565,13 @@ kbd{
         else state.marks.add(k);
         syncToggles();
         renderBoard();
+        const detected = detectMarkedChord();
+        if (detected) {
+          $('promptText').innerHTML = `<span class="prompt-note-pill">${detected.name}</span>`;
+          $('promptSub').textContent = detected.sub;
+          setFeedback('', '');
+          return;
+        }
       }
       $('promptText').innerHTML = state.degreeMode
         ? `<span class="prompt-note-pill">${degOf(pc)} · ${nameOf(pc)}</span>`
@@ -1374,15 +1651,23 @@ kbd{
         let dotTxt = '';
         if (state.showNotes) { cls.push('hint'); dotTxt = labelOf(pc); }
         if (state.refOverlay) {
-          if (pc === state.refOverlay.root) { cls.push('ref-root'); dotTxt = labelOf(pc, state.refOverlay.root); }
-          else if (state.refOverlay.pcs.has(pc)) { cls.push('ref'); dotTxt = labelOf(pc, state.refOverlay.root); }
+          if (state.refOverlay.pcs.has(pc)) {
+            const iv = ((pc - state.refOverlay.root) % 12 + 12) % 12;
+            cls.push(`ref-pc-${iv}`);
+            dotTxt = labelOf(pc, state.refOverlay.root);
+            if (state.refBox && state.refBox !== 'all') {
+              const [lo, hi] = state.refBox.split('-').map(Number);
+              if (f < lo || f > hi) cls.push('ref-dim');
+            }
+          }
         }
         if (state.marks.has(k)) { cls.push('marked'); dotTxt = labelOf(pc); }
 
         if (state.q) {
-          if (state.q.revealed && state.q.revealed.has(k)) { cls.push('answer'); dotTxt = labelOf(pc); }
-          if (state.q.foundKeys && state.q.foundKeys.has(k)) { cls.push('correct'); dotTxt = labelOf(pc); }
-          if (state.q.wrongKeys && state.q.wrongKeys.has(k)) { cls.push('wrong'); dotTxt = labelOf(pc); }
+          const qLbl = state.q.type === 'chords' ? degOf(pc, state.q.root) : labelOf(pc);
+          if (state.q.revealed && state.q.revealed.has(k)) { cls.push('answer'); dotTxt = qLbl; }
+          if (state.q.foundKeys && state.q.foundKeys.has(k)) { cls.push('correct'); dotTxt = qLbl; }
+          if (state.q.wrongKeys && state.q.wrongKeys.has(k)) { cls.push('wrong'); dotTxt = qLbl; }
           if (state.q.highlightKey === k) { cls.push('selected'); dotTxt = '?'; }
         }
         html += `<button type="button" class="${cls.join(' ')}" data-s="${s}" data-f="${f}" aria-label="String ${s + 1} fret ${f}"><span class="dot">${dotTxt}</span></button>`;
@@ -1415,9 +1700,35 @@ kbd{
       const scaleChips = Object.keys(SCALES).map(name =>
         `<button type="button" class="ref-chip" data-rscale="${name}">${name}</button>`
       ).join('');
+      const chordChips = Object.keys(CHORDS).map(name =>
+        `<button type="button" class="ref-chip" data-rchord="${name}">${name}</button>`
+      ).join('');
+      const boxChips = [
+        ['all','All frets'], ['0-4','0–4'], ['3-7','3–7'], ['5-9','5–9'], ['7-11','7–11'], ['9-12','9–12']
+      ].map(([id, lbl]) =>
+        `<button type="button" class="ref-chip ${state.refBox === id ? 'on' : ''}" data-rbox="${id}">${lbl}</button>`
+      ).join('');
       body.innerHTML = `
         <div class="ref-card"><b>Root Note</b><div class="ref-chips">${rootChips}</div></div>
+        <div class="ref-card"><b>Fret Box (isolate a position)</b><div class="ref-chips">${boxChips}</div></div>
         <div class="ref-card"><b>Overlay Scale / Mode onto Fretboard</b><div class="ref-chips">${scaleChips}</div></div>
+        <div class="ref-card"><b>Overlay Chord onto Fretboard</b>
+          <div class="ref-legend">
+            <span><i style="background:#fb923c"></i>1</span>
+            <span><i style="background:#f43f5e"></i>b2</span>
+            <span><i style="background:#fbbf24"></i>2</span>
+            <span><i style="background:#10b981"></i>b3</span>
+            <span><i style="background:#34d399"></i>3</span>
+            <span><i style="background:#14b8a6"></i>4</span>
+            <span><i style="background:#06b6d4"></i>b5</span>
+            <span><i style="background:#38bdf8"></i>5</span>
+            <span><i style="background:#6366f1"></i>b6</span>
+            <span><i style="background:#8b5cf6"></i>6</span>
+            <span><i style="background:#c084fc"></i>b7</span>
+            <span><i style="background:#e879f9"></i>7</span>
+          </div>
+          <div class="ref-chips">${chordChips}</div>
+        </div>
         <div class="ref-card"><b>CAGED, Pentatonic &amp; Shell Tips</b>
           <div>• Pentatonic Boxes 1–5 connect consecutively up the neck.</div>
           <div>• CAGED shapes map 5 movable chord forms across the fretboard.</div>
@@ -1426,9 +1737,15 @@ kbd{
         </div>
         <button type="button" class="btn" id="clearRefOverlay">Clear Fretboard Overlay</button>`;
       body.querySelectorAll('[data-rroot]').forEach(b => b.onclick = () => { state.refRoot = Number(b.dataset.rroot); renderRef(); });
+      body.querySelectorAll('[data-rbox]').forEach(b => b.onclick = () => { state.refBox = b.dataset.rbox; renderRef(); renderBoard(); });
       body.querySelectorAll('[data-rscale]').forEach(b => b.onclick = () => {
         const ivs = SCALES[b.dataset.rscale];
-        state.refOverlay = { root: state.refRoot, pcs: new Set(ivs.map(i => (state.refRoot + i) % 12)) };
+        state.refOverlay = { root: state.refRoot, pcs: new Set(ivs.map(i => (state.refRoot + i) % 12)), isChord: false };
+        renderBoard();
+      });
+      body.querySelectorAll('[data-rchord]').forEach(b => b.onclick = () => {
+        const ivs = CHORDS[b.dataset.rchord];
+        state.refOverlay = { root: state.refRoot, pcs: new Set(ivs.map(i => (state.refRoot + i) % 12)), isChord: true };
         renderBoard();
       });
       $('clearRefOverlay').onclick = () => { state.refOverlay = null; renderBoard(); };
@@ -1438,6 +1755,11 @@ kbd{
           <div>• Major: R – 3 – 5 &nbsp;·&nbsp; Minor: R – b3 – 5</div>
           <div>• Dom 7: R – 3 – 5 – b7 &nbsp;·&nbsp; Maj 7: R – 3 – 5 – 7</div>
           <div>• Min 7: R – b3 – 5 – b7 &nbsp;·&nbsp; Dim: R – b3 – b5</div>
+        </div>
+        <div class="ref-card"><b>Inversions (Lowest / Bass Note)</b>
+          <div>• <b>Triads (3 notes):</b> Root pos (1), 1st inv (3), 2nd inv (5)</div>
+          <div>• <b>7th &amp; 6th (4 notes):</b> Adds <b>3rd inv (7th/6th in bass)</b></div>
+          <div>• <b>Power (2 notes):</b> Root pos (1), 1st inv (5 in bass)</div>
         </div>
         <div class="ref-card"><b>Mode Characteristic Notes (Bright → Dark)</b>
           ${MODES_INFO.map(m => `<div>• <b>${m.name}:</b> ${m.char}</div>`).join('')}
@@ -1517,7 +1839,7 @@ kbd{
     $('flatsBtn').classList.toggle('on', state.useFlats);
 
     $('selectAll').checked = state.selectAll;
-    $('notesOpts').style.display = state.mode === 'notes' ? 'flex' : 'none';
+    $('notesOpts').style.display = 'none';
 
     $('markMode').classList.toggle('on', state.markMode);
     $('markMode').textContent = `Mark: ${state.markMode ? 'ON' : 'OFF'} (K)`;
@@ -1525,6 +1847,177 @@ kbd{
     $('degreeModeBtn').textContent = `Degrees: ${state.degreeMode ? 'ON' : 'OFF'}`;
     $('degreeRoot').style.display = state.degreeMode ? 'inline-block' : 'none';
     $('markActions').classList.toggle('on', state.marks.size > 0);
+    renderModeOpts();
+  }
+
+  function renderModeOpts() {
+    const wrap = $('modeOpts');
+    if (!wrap) return;
+    const chip = (label, active, attrs) =>
+      `<button type="button" class="mode-chip ${active ? 'on' : ''}" ${attrs}>${label}</button>`;
+    const rootSummary = state.drillRoots.includes('random') || !state.drillRoots.length
+      ? 'Random'
+      : state.drillRoots.map(id => (ROOT_CHOICES.find(r => r.id === id) || {}).label).filter(Boolean).join(', ');
+    const rootRow = () => `
+      <details class="opt-details" id="rootOptDetails" ${state.rootOptOpen ? 'open' : ''}>
+        <summary class="opt-summary">
+          <span class="opt-summary-left">
+            <span class="opt-label" style="padding:0">Root</span>
+            <span class="opt-summary-val">${rootSummary}</span>
+          </span>
+          <span class="opt-chev" aria-hidden="true">▾</span>
+        </summary>
+        <div class="opt-panel">
+          <div class="opt-cat-chips">
+            ${ROOT_CHOICES.map(r => chip(r.label, state.drillRoots.includes(r.id), `data-rt="${r.id}"`)).join('')}
+          </div>
+        </div>
+      </details>`;
+    const names = curTuning().names;
+
+    if (state.mode === 'notes') {
+      const strChips = chip('All', state.stringFilters.includes('all'), 'data-sf="all"') +
+        names.map((n, i) => chip(n, state.stringFilters.includes(String(i)), `data-sf="${i}"`)).join('');
+      wrap.innerHTML = `
+        <div class="opt-row">
+          <span class="opt-label">Mode</span>
+          ${chip('Select all locations', state.selectAll, 'data-sa="toggle"')}
+        </div>
+        <div class="opt-row">
+          <span class="opt-label">String</span>${strChips}
+        </div>`;
+    } else if (state.mode === 'name') {
+      wrap.innerHTML = `
+        <div class="opt-row">
+          <span class="opt-label">Range</span>
+          ${chip('Open–5', state.nameRange === '5', 'data-nr="5"')}
+          ${chip('0–12', state.nameRange === '12', 'data-nr="12"')}
+          ${chip('All frets', state.nameRange === 'all', 'data-nr="all"')}
+        </div>
+        <div class="opt-row">
+          <span class="opt-label">Notes</span>
+          ${chip('Naturals only', state.nameAccidentals === 'naturals', 'data-na="naturals"')}
+          ${chip('With #/b', state.nameAccidentals === 'all', 'data-na="all"')}
+        </div>`;
+    } else if (state.mode === 'chords') {
+      const qualSummary = state.chordQualities.includes('All')
+        ? 'All chords'
+        : (state.chordQualities.length ? state.chordQualities.join(', ') : 'Major');
+      wrap.innerHTML = rootRow() + `
+        <details class="opt-details" id="chordQualDetails" ${state.chordQualOpen ? 'open' : ''}>
+          <summary class="opt-summary">
+            <span class="opt-summary-left">
+              <span class="opt-label" style="padding:0">Quality</span>
+              <span class="opt-summary-val">${qualSummary}</span>
+            </span>
+            <span class="opt-chev" aria-hidden="true">▾</span>
+          </summary>
+          <div class="opt-panel">
+            <div class="opt-cat">
+              <div class="opt-cat-chips">
+                ${chip('All chords', state.chordQualities.includes('All'), 'data-cq="All"')}
+              </div>
+            </div>
+            ${CHORD_CATS.map(cat => `
+              <div class="opt-cat">
+                <div class="opt-cat-title">${cat.title}</div>
+                <div class="opt-cat-chips">
+                  ${cat.items.map(q => chip(q, state.chordQualities.includes(q), `data-cq="${q}"`)).join('')}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </details>
+        <div class="opt-row">
+          <span class="opt-label">Inversion</span>
+          ${INVERSIONS.map(inv => chip(inv.label, state.chordInvs.includes(inv.id), `data-ci="${inv.id}"`)).join('')}
+        </div>`;
+      const cqDet = $('chordQualDetails');
+      if (cqDet) cqDet.ontoggle = () => { state.chordQualOpen = cqDet.open; };
+    } else if (state.mode === 'scales') {
+      const scaleSummary = state.scaleFilters.includes('All')
+        ? 'All scales & modes'
+        : (state.scaleFilters.length ? state.scaleFilters.join(', ') : 'Major (Ionian)');
+      wrap.innerHTML = rootRow() + `
+        <details class="opt-details" id="scaleQualDetails" ${state.scaleQualOpen ? 'open' : ''}>
+          <summary class="opt-summary">
+            <span class="opt-summary-left">
+              <span class="opt-label" style="padding:0">Quality</span>
+              <span class="opt-summary-val">${scaleSummary}</span>
+            </span>
+            <span class="opt-chev" aria-hidden="true">▾</span>
+          </summary>
+          <div class="opt-panel">
+            <div class="opt-cat">
+              <div class="opt-cat-chips">
+                ${chip('All scales & modes', state.scaleFilters.includes('All'), 'data-sc="All"')}
+              </div>
+            </div>
+            ${SCALE_CATS.map(cat => `
+              <div class="opt-cat">
+                <div class="opt-cat-title">${cat.title}</div>
+                <div class="opt-cat-chips">
+                  ${cat.items.map(sc => chip(sc, state.scaleFilters.includes(sc), `data-sc="${sc}"`)).join('')}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </details>`;
+      const sqDet = $('scaleQualDetails');
+      if (sqDet) sqDet.ontoggle = () => { state.scaleQualOpen = sqDet.open; };
+    } else if (state.mode === 'intervals') {
+      const ivSummary = state.intervalGroups.includes('All') || !state.intervalGroups.length
+        ? 'All intervals'
+        : state.intervalGroups.join(', ');
+      wrap.innerHTML = rootRow() + `
+        <details class="opt-details" id="intervalOptDetails" ${state.intervalOptOpen ? 'open' : ''}>
+          <summary class="opt-summary">
+            <span class="opt-summary-left">
+              <span class="opt-label" style="padding:0">Interval</span>
+              <span class="opt-summary-val">${ivSummary}</span>
+            </span>
+            <span class="opt-chev" aria-hidden="true">▾</span>
+          </summary>
+          <div class="opt-panel">
+            <div class="opt-cat-chips">
+              ${Object.keys(INTERVAL_GROUPS).map(g => chip(g, state.intervalGroups.includes(g), `data-ig="${g}"`)).join('')}
+            </div>
+          </div>
+        </details>
+        <div class="opt-row">
+          <span class="opt-label">Dir</span>
+          ${['Ascending','Descending','Both'].map(d => chip(d, state.intervalDir === d, `data-id="${d}"`)).join('')}
+        </div>`;
+    }
+
+    const rtDet = $('rootOptDetails');
+    if (rtDet) rtDet.ontoggle = () => { state.rootOptOpen = rtDet.open; };
+    const ivDet = $('intervalOptDetails');
+    if (ivDet) ivDet.ontoggle = () => { state.intervalOptOpen = ivDet.open; };
+
+    wrap.querySelectorAll('button').forEach(btn => {
+      btn.onclick = () => {
+        if (btn.dataset.sa) { state.selectAll = !state.selectAll; $('selectAll').checked = state.selectAll; }
+        else if (btn.dataset.sf !== undefined) {
+          state.stringFilters = toggleMulti(state.stringFilters, btn.dataset.sf, 'all');
+          state.stringFilter = state.stringFilters.length === 1 ? state.stringFilters[0] : 'all';
+          $('stringFilter').value = state.stringFilter;
+        }
+        else if (btn.dataset.nr) state.nameRange = btn.dataset.nr;
+        else if (btn.dataset.na) state.nameAccidentals = btn.dataset.na;
+        else if (btn.dataset.rt !== undefined) state.drillRoots = toggleMulti(state.drillRoots, btn.dataset.rt, 'random');
+        else if (btn.dataset.cq) state.chordQualities = toggleMulti(state.chordQualities, btn.dataset.cq, 'All');
+        else if (btn.dataset.cv) state.chordVoicings = toggleMulti(state.chordVoicings, btn.dataset.cv, 'All');
+        else if (btn.dataset.ci) state.chordInvs = toggleMulti(state.chordInvs, btn.dataset.ci, 'all');
+        else if (btn.dataset.sc) state.scaleFilters = toggleMulti(state.scaleFilters, btn.dataset.sc, 'All');
+        else if (btn.dataset.md) state.modeFilters = toggleMulti(state.modeFilters, btn.dataset.md, 'All');
+        else if (btn.dataset.ig) state.intervalGroups = toggleMulti(state.intervalGroups, btn.dataset.ig, 'All');
+        else if (btn.dataset.id) state.intervalDir = btn.dataset.id;
+        saveDB();
+        renderModeOpts();
+        if (state.active) nextQ();
+      };
+    });
   }
 
   // Event Wiring
@@ -1541,8 +2034,7 @@ kbd{
     if (metro.taps.length >= 2) {
       let sum = 0;
       for (let i = 1; i < metro.taps.length; i++) sum += metro.taps[i] - metro.taps[i - 1];
-      const avg = sum / (metro.taps.length - 1);
-      if (avg > 200) setMetroBpm(60000 / avg);
+      setMetroBpm(60000 / (sum / (metro.taps.length - 1)));
     }
   };
 
@@ -1589,7 +2081,15 @@ kbd{
   };
   $('strumMarks').onclick = () => strumMarked(false);
   $('upStrumMarks').onclick = () => strumMarked(true);
-  $('clearMarks').onclick = () => { state.marks.clear(); syncToggles(); renderBoard(); };
+  $('clearMarks').onclick = () => {
+    state.marks.clear();
+    syncToggles();
+    renderBoard();
+    if (!state.active || state.paused) {
+      $('promptText').textContent = 'Free Play';
+      $('promptSub').textContent = 'Tap any open string or fret to hear it.';
+    }
+  };
 
   $('openRef').onclick = () => { renderRef(); $('refSheet').classList.add('open'); };
   $('closeRef').onclick = () => $('refSheet').classList.remove('open');
