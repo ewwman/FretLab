@@ -207,11 +207,22 @@ select:focus,input[type="number"]:focus{border-color:rgba(249,115,22,0.65);box-s
 .countdown:empty{display:none}
 .notes-opts{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:11.5px;color:var(--muted)}
 .check-pill{
-  display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;
+  display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;
   background:rgba(255,255,255,0.045);border:1px solid var(--line);color:var(--fg);
-  font-size:11.5px;font-weight:650;cursor:pointer;user-select:none;
+  font-size:12px;font-weight:650;cursor:pointer;user-select:none;
+  transition:all .15s var(--ease);
 }
-.check-pill input{accent-color:#f97316;cursor:pointer}
+.check-pill:hover{border-color:rgba(249,115,22,0.45);background:var(--p2)}
+.check-pill.on{background:var(--accent-soft);border-color:rgba(249,115,22,0.55);color:var(--accent-tint)}
+.check-pill input{accent-color:#f97316;cursor:pointer;width:14px;height:14px}
+.replay-btn{
+  display:none;align-items:center;gap:5px;margin-top:4px;
+  padding:5px 11px;border-radius:999px;border:1px solid rgba(249,115,22,0.45);
+  background:var(--accent-soft);color:var(--accent-tint);
+  font-size:11.5px;font-weight:700;transition:all .15s var(--ease);
+}
+.replay-btn:hover{background:rgba(249,115,22,0.28);transform:translateY(-1px)}
+.replay-btn.show{display:inline-flex}
 .notes-help b{color:var(--accent-tint);font-weight:650}
 /* Per-mode training options bar directly above .prompt-bar */
 .mode-opts{
@@ -293,9 +304,12 @@ select:focus,input[type="number"]:focus{border-color:rgba(249,115,22,0.65);box-s
 
 /* Band 4: Realistic Electric Guitar Rosewood Fretboard */
 .board-card{padding:14px 16px;display:flex;flex-direction:column;gap:12px}
-.board-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:6px}
+.board-wrap{
+  overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:8px;
+  scrollbar-color:rgba(249,115,22,0.45) rgba(255,255,255,0.06);scrollbar-width:thin;
+}
 .board{
-  min-width:700px;position:relative;
+  width:max-content;min-width:100%;position:relative;
   background:
     repeating-linear-gradient(0deg,rgba(12,7,4,0.22) 0px,transparent 2px,rgba(78,52,36,0.09) 4px,transparent 7px),
     repeating-radial-gradient(ellipse 320px 18px at 22% 35%,rgba(20,12,8,0.18) 0%,transparent 52%,rgba(58,38,26,0.12) 100%),
@@ -308,7 +322,8 @@ select:focus,input[type="number"]:focus{border-color:rgba(249,115,22,0.65);box-s
 }
 .board.lefty{direction:rtl}
 .board.lefty .sname,.board.lefty .dot,.board.lefty .labels div{direction:ltr}
-.labels,.srow{display:grid;grid-template-columns:44px repeat(var(--frets,13),minmax(42px,1fr));gap:0}
+.board.lefty .fret.nut,.board.lefty .labels .sticky-col{left:auto;right:0}
+.labels,.srow{display:grid;grid-template-columns:repeat(var(--frets,23),minmax(42px,1fr));gap:0}
 .labels{
   text-align:center;font-size:10.5px;color:#e7dccb;margin-top:8px;padding-top:5px;
   font-weight:750;letter-spacing:.05em;border-top:1px solid rgba(255,255,255,0.08);
@@ -327,7 +342,7 @@ select:focus,input[type="number"]:focus{border-color:rgba(249,115,22,0.65);box-s
 
 /* Strings: progressive gauge, wound (low 3) & plain steel (high 3) */
 .srow::before{
-  content:"";position:absolute;left:44px;right:0;top:50%;transform:translateY(-50%);
+  content:"";position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);
   height:var(--sh,1.4px);
   background:linear-gradient(180deg,#f8fafc 0%,#cbd5e1 45%,#64748b 100%);
   pointer-events:none;z-index:2;box-shadow:0 2px 3px rgba(0,0,0,0.75);
@@ -367,7 +382,7 @@ select:focus,input[type="number"]:focus{border-color:rgba(249,115,22,0.65);box-s
   background:linear-gradient(90deg,#d8cbb2 0%,#f7f0e1 36%,#efe4cf 72%,#b9aa8e 100%);
   box-shadow:3px 0 7px rgba(0,0,0,0.75),inset 1px 0 1px rgba(255,255,255,0.65);
 }
-.fret.nut{background:rgba(10,6,4,0.32)}
+.fret.nut{background:rgba(10,6,4,0.42);position:sticky;left:0;z-index:5}
 
 /* Glossy Pearloid Dot Inlays */
 .fret.inlay::after{
@@ -387,6 +402,10 @@ select:focus,input[type="number"]:focus{border-color:rgba(249,115,22,0.65);box-s
 .fret.hint .dot{
   color:rgba(245,237,224,0.84);background:rgba(18,12,8,0.78);
   border:1px solid rgba(255,255,255,0.14);font-size:9px;font-weight:700;
+}
+.fret.nut.open-name .dot{
+  color:#f5ede0;background:rgba(24,15,10,0.84);
+  border:1px solid rgba(255,255,255,0.24);font-size:10.5px;font-weight:800;
 }
 .fret.correct .dot{
   background:radial-gradient(circle at 32% 28%,#a7f3d0,#34d399 62%,#059669);
@@ -469,10 +488,24 @@ select:focus,input[type="number"]:focus{border-color:rgba(249,115,22,0.65);box-s
   border:1px solid var(--line);background:rgba(255,255,255,0.055);
   color:var(--fg);font-size:13px;font-weight:800;transition:all .14s var(--ease);
 }
-.notechoices button:hover{
+.notechoices button:hover:not(:disabled){
   background:var(--accent-soft);border-color:rgba(249,115,22,0.55);
   color:var(--accent-tint);transform:translateY(-1px);
 }
+.notechoices button.choice-good{
+  background:rgba(52,211,153,0.22);border-color:var(--good);color:#bbf7d0;
+  box-shadow:0 0 10px rgba(52,211,153,0.35);
+}
+.notechoices button.choice-bad{
+  background:rgba(248,113,113,0.22);border-color:var(--bad);color:#fecaca;
+}
+.fret.root-anchor .dot{
+  background:rgba(249,115,22,0.28);border:2px solid var(--accent-hover);
+  color:var(--accent-tint);font-weight:800;
+  box-shadow:0 0 9px rgba(249,115,22,0.45);
+}
+.fret.out-of-box{opacity:.28}
+.fret.out-of-box:hover:not(:disabled){background:rgba(255,255,255,0.03)}
 .kbd-hint{font-size:11px;color:var(--muted)}
 kbd{
   display:inline-block;padding:1px 5px;border-radius:5px;font-size:10px;font-weight:700;
@@ -557,7 +590,7 @@ kbd{
         Settings &amp; Metronome
       </div>
       <div style="display:flex;align-items:center;gap:8px">
-        <span class="drawer-sub" id="drawerHint">Standard · 0–12 frets</span>
+        <span class="drawer-sub" id="drawerHint">Standard · 0–22 frets</span>
         <span class="chevron" aria-hidden="true">▾</span>
       </div>
     </summary>
@@ -572,9 +605,9 @@ kbd{
         </label>
         <label class="control">Fret range
           <select id="fretRange">
-            <option value="12" selected>0–12 frets</option>
+            <option value="12">0–12 frets</option>
             <option value="15">0–15 frets</option>
-            <option value="22">0–22 frets</option>
+            <option value="22" selected>0–22 frets</option>
           </select>
         </label>
         <div class="row-wrap">
@@ -639,12 +672,24 @@ kbd{
       </div>
     </div>
 
-    <div class="notes-opts" id="notesOpts" style="display:none">
-      <label class="check-pill">
+    <div class="notes-opts" id="notesOpts">
+      <label class="check-pill" id="selectAllLabel">
         <input type="checkbox" id="selectAll">
         Select all locations
       </label>
-      <span class="notes-help"><b>Off:</b> one spot finishes the round. <b>On:</b> find every occurrence across active strings in <em>any</em> order.</span>
+      <label class="check-pill" id="earTrainLabel">
+        <input type="checkbox" id="earTrain">
+        <span id="earTrainText">Ear training (hide prompt)</span>
+      </label>
+      <label class="check-pill" id="exactOctaveLabel" style="display:none">
+        <input type="checkbox" id="exactOctave">
+        Exact octave
+      </label>
+      <label class="check-pill" id="showRootLabel" style="display:none">
+        <input type="checkbox" id="showRoot">
+        Show root
+      </label>
+      <span class="notes-help" id="modeHelp"><b>Select all:</b> find every spot in any order. <b>Ear training:</b> hides the prompt so you answer by ear.</span>
     </div>
 
     <div class="mode-opts" id="modeOpts" aria-label="Mode training options"></div>
@@ -652,6 +697,7 @@ kbd{
     <div class="prompt-bar">
       <div class="prompt-text" id="promptText">Free Play</div>
       <div class="prompt-sub" id="promptSub">Tap any open string or fret to hear it.</div>
+      <button type="button" class="replay-btn" id="replayBtn" title="Replay asked sound (R)">&#128266; Replay note (R)</button>
       <div class="feedback" id="feedback"></div>
       <div class="countdown" id="countdown"></div>
     </div>
@@ -692,7 +738,7 @@ kbd{
         </div>
       </div>
       <div class="kbd-hint">
-        <kbd>K</kbd> Mark · <kbd>S</kbd> Down · <kbd>U</kbd> Up · <kbd>M</kbd> Metro · <kbd>P</kbd> Pause · <kbd>Enter</kbd> Start/Next
+        <kbd>R</kbd> Replay · <kbd>K</kbd> Mark · <kbd>S</kbd> Down · <kbd>U</kbd> Up · <kbd>M</kbd> Metro · <kbd>P</kbd> Pause · <kbd>Enter</kbd> Start/Next
       </div>
     </div>
   </section>
@@ -816,6 +862,24 @@ kbd{
     { title:'Pentatonic & Blues', items:['Major Pentatonic','Minor Pentatonic','Blues'] },
     { title:'Modes',              items:['Major (Ionian)','Dorian','Phrygian','Lydian','Mixolydian','Aeolian (Minor)','Locrian'] }
   ];
+  const POS_RANGES = [
+    { id:'all',   label:'All frets' },
+    { id:'0-4',   label:'0–4' },
+    { id:'3-7',   label:'3–7' },
+    { id:'5-9',   label:'5–9' },
+    { id:'7-11',  label:'7–11' },
+    { id:'9-12',  label:'9–12' },
+    { id:'12-22', label:'12–22' }
+  ];
+  const CHORD_VOICINGS = [
+    { id:'All',        label:'All' },
+    { id:'Open',       label:'Open (0–4)' },
+    { id:'Triad High', label:'Strings 1–3' },
+    { id:'Triad Mid',  label:'Strings 2–4' },
+    { id:'Triad Low',  label:'Strings 4–6' }
+  ];
+  const ENHARMONICS = ['C','C#/Db','D','D#/Eb','E','F','F#/Gb','G','G#/Ab','A','A#/Bb','B'];
+  const NATURALS_SET = new Set([0,2,4,5,7,9,11]);
   const INTERVAL_GROUPS = {
     'All':     [1,2,3,4,5,6,7,8,9,10,11,12],
     '2nds':    [1,2],
@@ -889,17 +953,24 @@ kbd{
   function saveDB() {
     try {
       db.opts = {
+        posRange: state.posRange,
         nameRange: state.nameRange,
         nameAccidentals: state.nameAccidentals,
         drillRoots: state.drillRoots,
         stringFilters: state.stringFilters,
+        noteFilters: state.noteFilters,
+        earTrain: state.earTrain,
+        exactOctave: state.exactOctave,
+        showRoot: state.showRoot,
         chordQualities: state.chordQualities,
         chordVoicings: state.chordVoicings,
         chordInvs: state.chordInvs,
         scaleFilters: state.scaleFilters,
-        modeFilters: state.modeFilters,
+        scaleTask: state.scaleTask,
         intervalGroups: state.intervalGroups,
-        intervalDir: state.intervalDir
+        intervalDir: state.intervalDir,
+        intervalPlayMode: state.intervalPlayMode,
+        intervalStringMode: state.intervalStringMode
       };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
     } catch {}
@@ -911,9 +982,10 @@ kbd{
   // App State
   const state = {
     tuningId: 'std',
-    maxFret: 12,
+    maxFret: 22,
     stringFilter: 'all',
     stringFilters: toArr(db.opts && db.opts.stringFilters, ['all']),
+    noteFilters: toArr(db.opts && db.opts.noteFilters, ['All']),
     lefty: false,
     showNotes: false,
     useFlats: false,
@@ -923,11 +995,15 @@ kbd{
     sprint: false,
     drillWeak: false,
     selectAll: false,
+    earTrain: Boolean(db.opts && db.opts.earTrain),
+    exactOctave: Boolean(db.opts && db.opts.exactOctave),
+    showRoot: db.opts && db.opts.showRoot !== undefined ? Boolean(db.opts.showRoot) : true,
     degreeMode: false,
     degreeRoot: 0,
     markMode: false,
     mode: 'notes',
     // Per-mode training options (arrays support multi-select)
+    posRange: (db.opts && db.opts.posRange) || 'all',
     nameRange: (db.opts && db.opts.nameRange) || '12',
     nameAccidentals: (db.opts && db.opts.nameAccidentals) || 'all',
     drillRoots: toArr(db.opts && (db.opts.drillRoots || db.opts.drillRoot), ['random']),
@@ -935,9 +1011,12 @@ kbd{
     chordVoicings: toArr(db.opts && (db.opts.chordVoicings || db.opts.chordVoicing), ['All']),
     chordInvs: toArr(db.opts && (db.opts.chordInvs || db.opts.chordInv), ['all']),
     scaleFilters: toArr(db.opts && (db.opts.scaleFilters || db.opts.scaleFilter), ['Major (Ionian)']).filter(x => x === 'All' || SCALES[x]),
-    modeFilters: toArr(db.opts && (db.opts.modeFilters || db.opts.modeFilter), ['All']),
+    scaleTask: (db.opts && db.opts.scaleTask) || 'degree',
     intervalGroups: toArr(db.opts && (db.opts.intervalGroups || db.opts.intervalGroup), ['All']),
     intervalDir: (db.opts && db.opts.intervalDir) || 'Both',
+    intervalPlayMode: (db.opts && db.opts.intervalPlayMode) || 'Melodic',
+    intervalStringMode: (db.opts && db.opts.intervalStringMode) || 'Any',
+    noteQualOpen: false,
     chordQualOpen: false,
     scaleQualOpen: false,
     rootOptOpen: false,
@@ -973,6 +1052,30 @@ kbd{
     if (state.stringFilters.includes('all') || !state.stringFilters.length) return [0,1,2,3,4,5];
     return state.stringFilters.map(Number).filter(n => n >= 0 && n <= 5);
   };
+  const activeFretBounds = () => {
+    if (!state.posRange || state.posRange === 'all') return [0, state.maxFret];
+    const [lo, hi] = state.posRange.split('-').map(Number);
+    const clo = Math.max(0, Math.min(state.maxFret, isNaN(lo) ? 0 : lo));
+    const chi = Math.max(clo, Math.min(state.maxFret, isNaN(hi) ? state.maxFret : hi));
+    return [clo, chi];
+  };
+  const chordBoundsFor = voicing => {
+    let [lo, hi] = activeFretBounds();
+    let strings = [0,1,2,3,4,5];
+    if (voicing === 'Open') { lo = 0; hi = Math.min(4, state.maxFret); }
+    else if (voicing === 'Triad High') strings = [0,1,2];
+    else if (voicing === 'Triad Mid') strings = [1,2,3];
+    else if (voicing === 'Triad Low') strings = [3,4,5];
+    return { lo, hi, strings };
+  };
+  const shuffle = arr => {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  };
   const pickRoot = () => {
     if (state.drillRoots.includes('random') || !state.drillRoots.length) return Math.floor(Math.random() * 12);
     const pick = state.drillRoots[Math.floor(Math.random() * state.drillRoots.length)];
@@ -998,18 +1101,25 @@ kbd{
     return actx;
   }
 
-  function playPluck(s, f) {
-    const row = document.querySelector(`.srow[data-s="${s}"]`);
-    if (row) {
-      row.classList.remove('pluck');
-      void row.offsetWidth;
-      row.classList.add('pluck');
+  let audioTimers = [];
+  function clearAudioTimers() {
+    audioTimers.forEach(t => clearTimeout(t));
+    audioTimers = [];
+  }
+
+  function playMidi(midi, animateString = -1) {
+    if (animateString >= 0) {
+      const row = document.querySelector(`.srow[data-s="${animateString}"]`);
+      if (row) {
+        row.classList.remove('pluck');
+        void row.offsetWidth;
+        row.classList.add('pluck');
+      }
     }
     if (!state.soundOn) return;
     const ctx = getCtx();
     if (!ctx) return;
 
-    const midi = midiAt(s, f);
     const freq = 440 * Math.pow(2, (midi - 69) / 12);
     const sr = ctx.sampleRate;
     const len = Math.floor(sr * 1.9);
@@ -1019,7 +1129,7 @@ kbd{
     const ring = new Float32Array(N);
     for (let i = 0; i < N; i++) ring[i] = Math.random() * 2 - 1;
     let idx = 0;
-    const damp = 0.994 - (s === 0 ? 0.002 : 0);
+    const damp = 0.994 - (animateString === 0 ? 0.002 : 0);
     for (let i = 0; i < len; i++) {
       const cur = ring[idx];
       const next = ring[(idx + 1) % N];
@@ -1035,6 +1145,72 @@ kbd{
     src.connect(gain);
     gain.connect(ctx.destination);
     src.start();
+  }
+
+  function playPluck(s, f, animate = true) {
+    playMidi(midiAt(s, f), animate ? s : -1);
+  }
+
+  function playQuestionAudio(q) {
+    if (!q || !state.soundOn) return;
+    clearAudioTimers();
+    if (q.type === 'notes-one') {
+      if (q.targetMidi !== undefined) playMidi(q.targetMidi, -1);
+      else {
+        const [lo, hi] = activeFretBounds();
+        for (let f = lo; f <= hi; f++) {
+          if (pcAt(q.targetString, f) === q.targetPc) { playPluck(q.targetString, f, false); break; }
+        }
+      }
+    } else if (q.type === 'notes-all') {
+      const midi = q.targetMidi !== undefined ? q.targetMidi : (52 + ((q.targetPc - 4 + 12) % 12));
+      playMidi(midi, -1);
+    } else if (q.type === 'name' || q.type === 'name-ear') {
+      playPluck(q.highlightS, q.highlightF, !q.earHidden);
+    } else if (q.type === 'chords' || q.type === 'chords-ear') {
+      // Build inverted voicing starting from bassPc at bottom, clamped to guitar range
+      const ivs = q.ivs || [0, 4, 7];
+      let baseMidi = (ivs.length >= 4 ? 42 : 46) + ((q.root + 12) % 12);
+      if (baseMidi > 55) baseMidi -= 12;
+      const bassIdx = q.bassIdx !== undefined ? q.bassIdx : 0;
+      const rotated = [];
+      for (let i = 0; i < ivs.length; i++) {
+        const raw = ivs[(i + bassIdx) % ivs.length];
+        let m = baseMidi + raw;
+        if (i > 0) {
+          while (m <= rotated[i - 1]) m += 12;
+        }
+        rotated.push(m);
+      }
+      while (rotated[rotated.length - 1] > 76 && rotated[0] >= 40) {
+        for (let i = 0; i < rotated.length; i++) rotated[i] -= 12;
+      }
+      rotated.forEach((m, idx) => {
+        audioTimers.push(setTimeout(() => playMidi(m, -1), idx * (q.type === 'chords-ear' ? 95 : 140)));
+      });
+    } else if (q.type === 'scales' || q.type === 'scales-ear') {
+      const baseMidi = 48 + ((q.root + 12) % 12);
+      const ivs = q.ivs || [0, 2, 4, 5, 7, 9, 11];
+      if (q.type === 'scales-ear' || q.scaleTask === 'build') {
+        const seq = [...ivs, 12];
+        seq.forEach((iv, idx) => {
+          audioTimers.push(setTimeout(() => playMidi(baseMidi + iv, -1), idx * 230));
+        });
+      } else {
+        playMidi(baseMidi, -1);
+        audioTimers.push(setTimeout(() => playMidi(baseMidi + (q.degSem || 0), -1), 420));
+      }
+    } else if (q.type === 'intervals' || q.type === 'intervals-ear') {
+      const baseMidi = q.dir === 'Descending' ? (60 + ((q.root + 12) % 12)) : (48 + ((q.root + 12) % 12));
+      const targetMidi = q.dir === 'Descending' ? baseMidi - q.sem : baseMidi + q.sem;
+      if (state.intervalPlayMode === 'Harmonic') {
+        playMidi(baseMidi, -1);
+        playMidi(targetMidi, -1);
+      } else {
+        playMidi(baseMidi, -1);
+        audioTimers.push(setTimeout(() => playMidi(targetMidi, -1), 420));
+      }
+    }
   }
 
   function strumMarked(up = false) {
@@ -1058,7 +1234,6 @@ kbd{
     }).sort((a, b) => a.midi - b.midi);
     const bassPc = notes[0].pc;
     const pcs = [...new Set(notes.map(n => n.pc))];
-    if (pcs.length < 2) return null;
 
     if (pcs.length === 2) {
       const iv = ((pcs[1] - pcs[0]) % 12 + 12) % 12;
@@ -1250,7 +1425,8 @@ kbd{
       if (state.active && !state.paused && state.q && !state.q.done &&
           !(state.mode === 'notes' && state.selectAll) &&
           stableCount >= 3 && Math.abs(cents) <= 22 && now - lastMicTrigger > 950) {
-        if ((state.mode === 'notes' || state.mode === 'intervals' || state.mode === 'scales' || state.mode === 'modes') && pc === state.q.targetPc) {
+        const exactOk = !(state.mode === 'notes' && state.exactOctave && state.q.targetMidi !== undefined) || midiRound === state.q.targetMidi;
+        if ((state.mode === 'notes' || state.mode === 'intervals' || state.mode === 'scales') && !state.q.earHidden && state.q.targetPc !== undefined && pc === state.q.targetPc && exactOk) {
           lastMicTrigger = now;
           finish(true, `Heard ${nameOf(pc)}!`);
         }
@@ -1293,29 +1469,67 @@ kbd{
     $('mStreak').textContent = state.streak;
     $('mAcc').textContent = state.roundAttempts ? `${Math.round((state.roundHits / state.roundAttempts) * 100)}%` : '—';
   }
-  function recordWeak(s, pc, missed) {
-    const k = `${s}:${pc}`;
+  function recordWeak(s, pc, missed, customKey = null) {
+    const k = customKey || `${state.tuningId}|${s}:${pc}`;
     const entry = db.weak[k] || [0, 0];
     entry[0] += 1;
     if (missed) entry[1] += 1;
     db.weak[k] = entry;
   }
+  function parseWeakKey(k) {
+    if (k.startsWith('chord|')) return { kind:'chord', label: k.slice(6) };
+    const [tidPart, spPart] = k.includes('|') ? k.split('|') : ['std', k];
+    const [s, pc] = spPart.split(':').map(Number);
+    if (isNaN(s) || isNaN(pc)) return null;
+    return { kind:'note', tuningId: tidPart, s, pc };
+  }
 
   // Drill Engine
   function pickTargetPcAndString() {
     const pool = activeStrings();
+    const [lo, hi] = activeFretBounds();
+    const allowedPcs = (state.mode === 'notes' && !state.noteFilters.includes('All') && state.noteFilters.length)
+      ? state.noteFilters.map(Number).filter(n => n >= 0 && n <= 11)
+      : null;
+
     if (state.drillWeak) {
-      const entries = Object.entries(db.weak)
-        .filter(([k, v]) => v[1] > 0 && pool.includes(Number(k.split(':')[0])))
-        .sort((a, b) => (b[1][1] / b[1][0]) - (a[1][1] / a[1][0]));
-      if (entries.length) {
-        const pick = entries[Math.floor(Math.random() * Math.min(4, entries.length))][0].split(':').map(Number);
-        return { s: pick[0], pc: pick[1] };
+      const weakCandidates = [];
+      for (const [k, v] of Object.entries(db.weak)) {
+        if (!v || v[1] <= 0) continue;
+        const parsed = parseWeakKey(k);
+        if (!parsed || parsed.kind !== 'note' || parsed.tuningId !== state.tuningId) continue;
+        if (!pool.includes(parsed.s)) continue;
+        if (allowedPcs && !allowedPcs.includes(parsed.pc)) continue;
+        const frets = [];
+        for (let f = lo; f <= hi; f++) { if (pcAt(parsed.s, f) === parsed.pc) frets.push(f); }
+        if (frets.length) weakCandidates.push({ s: parsed.s, pc: parsed.pc, frets, rate: v[1] / v[0] });
+      }
+      if (weakCandidates.length) {
+        weakCandidates.sort((a, b) => b.rate - a.rate);
+        const picked = weakCandidates[Math.floor(Math.random() * Math.min(4, weakCandidates.length))];
+        const wf = picked.frets[Math.floor(Math.random() * picked.frets.length)];
+        return { s: picked.s, pc: picked.pc, f: wf };
       }
     }
+
+    const validSpots = [];
+    for (const st of pool) {
+      for (let f = lo; f <= hi; f++) {
+        const pc = pcAt(st, f);
+        if (!allowedPcs || allowedPcs.includes(pc)) validSpots.push({ s: st, pc, f });
+      }
+    }
+    if (validSpots.length) {
+      return validSpots[Math.floor(Math.random() * validSpots.length)];
+    }
+    // If narrow box has zero matches for selected notes, fall back safely to full neck
     const s = pool[Math.floor(Math.random() * pool.length)];
-    const f = Math.floor(Math.random() * (state.maxFret + 1));
-    return { s, pc: pcAt(s, f) };
+    for (let f = 0; f <= state.maxFret; f++) {
+      const pc = pcAt(s, f);
+      if (!allowedPcs || allowedPcs.includes(pc)) return { s, pc, f };
+    }
+    const f = lo + Math.floor(Math.random() * (hi - lo + 1));
+    return { s, pc: pcAt(s, f), f };
   }
 
   function startSession() {
@@ -1352,13 +1566,15 @@ kbd{
     if (!state.active) return;
     state.paused = !state.paused;
     $('pauseBtn').textContent = state.paused ? 'Resume' : 'Pause';
-    if (state.paused) { clearAutoTimers(); setFeedback('Paused', ''); }
+    if (state.paused) { clearAutoTimers(); clearAudioTimers(); setFeedback('Paused', ''); }
     else setFeedback('Resumed', '');
   }
 
   function endSession() {
     clearAutoTimers();
+    clearAudioTimers();
     clearInterval(state.sprintTimer);
+    $('replayBtn').classList.remove('show');
     if (state.sessionStartMs) {
       db.minutes += (Date.now() - state.sessionStartMs) / 60000;
       state.sessionStartMs = 0;
@@ -1395,7 +1611,24 @@ kbd{
       state.streak = 0;
       setFeedback(msg || 'Missed — try the next one.', 'bad');
     }
-    if (state.q.targetString !== undefined && state.q.targetPc !== undefined) {
+    if (state.q.earHidden) {
+      let revealedName = '';
+      if (state.q.type === 'chords-ear') revealedName = `${nameOf(state.q.root)} ${state.q.cname}`;
+      else if (state.q.type === 'scales-ear') revealedName = `${nameOf(state.q.root)} ${state.q.sname}`;
+      else if (state.q.type === 'intervals-ear') revealedName = `${state.q.ivName} (${state.q.ivAbbr})`;
+      else revealedName = state.degreeMode
+        ? `${degOf(state.q.targetPc)} · ${nameOf(state.q.targetPc)}`
+        : nameOf(state.q.targetPc);
+      $('promptText').innerHTML = `<span class="prompt-note-pill">${revealedName}</span>`;
+      if (state.q.type === 'name-ear') state.q.highlightKey = keyOf(state.q.highlightS, state.q.highlightF);
+    }
+    if (hit && state.q.type === 'chords' && state.q.tappedNotes && state.q.tappedNotes.length) {
+      const sorted = [...state.q.tappedNotes].sort((a, b) => b.s - a.s);
+      sorted.forEach((n, idx) => audioTimers.push(setTimeout(() => playPluck(n.s, n.f, true), idx * 55)));
+    }
+    if (state.q.type === 'chords' || state.q.type === 'chords-ear') {
+      recordWeak(0, state.q.root, !hit, `chord|${nameOf(state.q.root)} ${state.q.cname}`);
+    } else if (state.q.targetString !== undefined && state.q.targetPc !== undefined) {
       recordWeak(state.q.targetString, state.q.targetPc, !hit);
     }
     saveDB();
@@ -1406,54 +1639,74 @@ kbd{
 
   function nextQ() {
     clearAutoTimers();
+    clearAudioTimers();
     setFeedback('', '');
     $('noteChoices').classList.remove('on');
     const strings = activeStrings();
-    const { s, pc } = pickTargetPcAndString();
+    const [lo, hi] = activeFretBounds();
+    const { s, pc, f: pickedF } = pickTargetPcAndString();
+    const hiddenPrompt = `<span class="prompt-note-pill">&#127911; ?</span>`;
 
     if (state.mode === 'notes') {
       const noteDisplay = state.degreeMode ? `${degOf(pc)} · ${nameOf(pc)}` : nameOf(pc);
+      const targetMidi = midiAt(s, pickedF !== undefined ? pickedF : lo);
       if (state.selectAll) {
         const targetKeys = new Set();
         for (const st of strings) {
-          for (let f = 0; f <= state.maxFret; f++) {
-            if (pcAt(st, f) === pc) targetKeys.add(keyOf(st, f));
+          for (let f = lo; f <= hi; f++) {
+            const match = state.earTrain && state.exactOctave
+              ? midiAt(st, f) === targetMidi
+              : pcAt(st, f) === pc;
+            if (match) targetKeys.add(keyOf(st, f));
           }
         }
+        if (!targetKeys.size) targetKeys.add(keyOf(s, pickedF !== undefined ? pickedF : lo));
         state.q = {
-          type:'notes-all', targetPc:pc, targetString:s,
+          type:'notes-all', targetPc:pc, targetMidi, targetString:s, earHidden:state.earTrain,
           targetKeys, foundKeys:new Set(), wrongKeys:new Set(), revealed:new Set(), done:false
         };
-        $('promptText').innerHTML = `<span class="prompt-note-pill">${noteDisplay}</span>`;
-        $('promptSub').textContent = `All strings · 0 / ${targetKeys.size} found`;
+        $('promptText').innerHTML = state.earTrain ? hiddenPrompt : `<span class="prompt-note-pill">${noteDisplay}</span>`;
+        $('promptSub').textContent = state.earTrain
+          ? `Listen & find ${state.exactOctave ? 'exact pitch' : 'all occurrences'} (frets ${lo}–${hi}) · 0 / ${targetKeys.size} found`
+          : `Frets ${lo}–${hi} · 0 / ${targetKeys.size} found`;
       } else {
         state.q = {
-          type:'notes-one', targetPc:pc, targetString:s,
+          type:'notes-one', targetPc:pc, targetMidi, targetString:s, earHidden:state.earTrain,
           foundKeys:new Set(), wrongKeys:new Set(), revealed:new Set(), done:false
         };
-        $('promptText').innerHTML = `<span class="prompt-note-pill">${noteDisplay}</span>`;
-        $('promptSub').textContent = `${ordinal(s + 1)} string (${curTuning().names[s]})`;
+        $('promptText').innerHTML = state.earTrain ? hiddenPrompt : `<span class="prompt-note-pill">${noteDisplay}</span>`;
+        $('promptSub').textContent = state.earTrain
+          ? `Listen & find on ${ordinal(s + 1)} string (${curTuning().names[s]}), frets ${lo}–${hi}`
+          : `${ordinal(s + 1)} string (${curTuning().names[s]}), frets ${lo}–${hi}`;
       }
     } else if (state.mode === 'name') {
-      const maxF = state.nameRange === '5' ? Math.min(5, state.maxFret)
-                 : state.nameRange === 'all' ? state.maxFret
-                 : Math.min(12, state.maxFret);
-      const NATURALS = new Set([0,2,4,5,7,9,11]);
-      let f = Math.floor(Math.random() * (maxF + 1));
-      let npc = pcAt(s, f);
-      if (state.nameAccidentals === 'naturals') {
-        for (let tries = 0; tries < 24 && !NATURALS.has(npc); tries++) {
-          f = Math.floor(Math.random() * (maxF + 1));
-          npc = pcAt(s, f);
+      const nameSpots = [];
+      for (const st of strings) {
+        for (let ff = lo; ff <= hi; ff++) {
+          const pcCandidate = pcAt(st, ff);
+          if (state.nameAccidentals !== 'naturals' || NATURALS_SET.has(pcCandidate)) {
+            nameSpots.push({ st, ff, pcCandidate });
+          }
         }
       }
+      const pickedName = nameSpots.length
+        ? nameSpots[Math.floor(Math.random() * nameSpots.length)]
+        : { st: s, ff: lo, pcCandidate: pcAt(s, lo) };
+      const f = pickedName.ff;
+      const npc = pickedName.pcCandidate;
+      const ns = pickedName.st;
       state.q = {
-        type:'name', targetPc:npc, targetString:s, highlightKey:keyOf(s, f),
+        type: state.earTrain ? 'name-ear' : 'name',
+        targetPc:npc, targetString:ns,
+        highlightKey: state.earTrain ? null : keyOf(ns, f),
+        highlightS:ns, highlightF:f,
+        earHidden: state.earTrain,
         foundKeys:new Set(), wrongKeys:new Set(), revealed:new Set(), done:false
       };
-      $('promptText').textContent = 'What note is highlighted?';
-      $('promptSub').textContent = `String ${curTuning().names[s]} (${s + 1}), fret ${f}.`;
-      playPluck(s, f);
+      $('promptText').innerHTML = state.earTrain ? `${hiddenPrompt} <span style="font-size:15px;font-weight:700;color:var(--muted)">Name the pitch</span>` : 'What note is highlighted?';
+      $('promptSub').textContent = state.earTrain
+        ? `Listen & pick the note name (A–G shortcuts enabled).`
+        : `String ${curTuning().names[ns]} (${ns + 1}), fret ${f}.`;
       renderNoteChoices();
       $('noteChoices').classList.add('on');
     } else if (state.mode === 'chords') {
@@ -1465,20 +1718,40 @@ kbd{
       const ivs = CHORDS[cname];
       const root = pickRoot();
       const pcs = new Set(ivs.map(i => (root + i) % 12));
+      const validInvs = INVERSIONS.filter(x => x.id !== 'all' && (x.idx === undefined || x.idx < ivs.length));
       const invPool = state.chordInvs.includes('all')
-        ? INVERSIONS
-        : INVERSIONS.filter(x => state.chordInvs.includes(x.id));
-      const invObj = (invPool.length ? invPool : INVERSIONS)[Math.floor(Math.random() * (invPool.length || INVERSIONS.length))];
-      const bassIdx = invObj.idx !== undefined ? invObj.idx % ivs.length : 0;
+        ? validInvs
+        : validInvs.filter(x => state.chordInvs.includes(x.id));
+      const invList = invPool.length ? invPool : [validInvs[0]];
+      const invObj = invList[Math.floor(Math.random() * invList.length)];
+      const bassIdx = invObj.idx !== undefined ? invObj.idx : 0;
       const bassPc = (root + ivs[bassIdx]) % 12;
       const invLabel = invObj.id === 'all' || invObj.id === 'root' ? 'Root pos' : `${invObj.label} (${nameOf(bassPc)} bass)`;
-      state.q = {
-        type:'chords', root, cname, pcs, bassPc, invLabel, foundPcs:new Set(),
-        foundKeys:new Set(), wrongKeys:new Set(), revealed:new Set(), done:false
-      };
-      $('promptText').textContent = `Build ${nameOf(root)} ${cname}`;
-      const degList = ivs.map(i => DEGREE_LABELS[i % 12]).join(' · ');
-      $('promptSub').textContent = `${invLabel} · Tap all ${pcs.size} degrees (${degList}).`;
+      const voicing = state.chordVoicings[Math.floor(Math.random() * state.chordVoicings.length)] || 'All';
+      const cBounds = chordBoundsFor(voicing);
+
+      if (state.earTrain) {
+        state.q = {
+          type:'chords-ear', root, targetString:cBounds.strings[cBounds.strings.length - 1], targetPc:root,
+          cname, ivs, pcs, bassPc, bassIdx, invId:invObj.id, invLabel, earHidden:true,
+          foundKeys:new Set(), wrongKeys:new Set(), revealed:new Set(), done:false
+        };
+        $('promptText').innerHTML = `${hiddenPrompt} <span style="font-size:15px;font-weight:700;color:var(--muted)">Identify chord quality</span>`;
+        $('promptSub').textContent = `Root: ${nameOf(root)} · ${invLabel}`;
+        renderChordChoices(cname, finalPool);
+        $('noteChoices').classList.add('on');
+      } else {
+        state.q = {
+          type:'chords', root, targetString:cBounds.strings[cBounds.strings.length - 1], targetPc:root,
+          cname, ivs, pcs, bassPc, bassIdx, invId:invObj.id, invLabel, voicing, cBounds,
+          foundPcs:new Set(), tappedNotes:[],
+          foundKeys:new Set(), wrongKeys:new Set(), revealed:new Set(), done:false
+        };
+        $('promptText').textContent = `Build ${nameOf(root)} ${cname}`;
+        const degList = ivs.map(i => DEGREE_LABELS[i % 12]).join(' · ');
+        const vText = voicing === 'All' ? `frets ${cBounds.lo}–${cBounds.hi}` : `${voicing} (frets ${cBounds.lo}–${cBounds.hi})`;
+        $('promptSub').textContent = `${invLabel} · ${vText} · Tap all ${pcs.size} degrees (${degList}).`;
+      }
     } else if (state.mode === 'scales') {
       const pool = (state.scaleFilters.includes('All') || !state.scaleFilters.length)
         ? Object.keys(SCALES)
@@ -1487,47 +1760,222 @@ kbd{
       const sname = finalPool[Math.floor(Math.random() * finalPool.length)];
       const root = pickRoot();
       const ivs = SCALES[sname];
-      const degIdx = 1 + Math.floor(Math.random() * (ivs.length - 1));
-      const targetPc = (root + ivs[degIdx]) % 12;
       const modeInfo = MODES_INFO.find(m => sname.includes(m.name));
-      state.q = {
-        type:'scales', root, targetPc, targetString:s,
-        foundKeys:new Set(), wrongKeys:new Set(), revealed:new Set(), done:false
-      };
-      $('promptText').textContent = `${nameOf(root)} ${sname}: find degree ${degIdx + 1}`;
-      $('promptSub').textContent = modeInfo
-        ? `${modeInfo.char} · Tap on frets 0–${state.maxFret}.`
-        : `Tap any matching note on frets 0–${state.maxFret}.`;
+      const rootAnchorKeys = new Set();
+      if (state.showRoot && !state.earTrain) {
+        for (const st of strings) {
+          for (let f = lo; f <= hi; f++) {
+            if (pcAt(st, f) === root) rootAnchorKeys.add(keyOf(st, f));
+          }
+        }
+      }
+
+      if (state.earTrain) {
+        state.q = {
+          type:'scales-ear', root, targetString:s, targetPc:root, sname, ivs, earHidden:true,
+          foundKeys:new Set(), wrongKeys:new Set(), revealed:new Set(), done:false
+        };
+        $('promptText').innerHTML = `${hiddenPrompt} <span style="font-size:15px;font-weight:700;color:var(--muted)">Identify the scale / mode</span>`;
+        $('promptSub').textContent = `Root: ${nameOf(root)} · Listening ascending octave`;
+        renderScaleChoices(sname, finalPool);
+        $('noteChoices').classList.add('on');
+      } else if (state.scaleTask === 'build') {
+        const scalePcs = new Set(ivs.map(iv => (root + iv) % 12));
+        state.q = {
+          type:'scales', scaleTask:'build', root, sname, ivs, scalePcs, foundPcs:new Set(),
+          targetPc:root, targetString:s, rootAnchorKeys,
+          foundKeys:new Set(), wrongKeys:new Set(), revealed:new Set(), done:false
+        };
+        $('promptText').textContent = `Build ${nameOf(root)} ${sname}`;
+        $('promptSub').textContent = `Tap all ${scalePcs.size} unique scale notes (${ivs.map(i => DEGREE_LABELS[i % 12]).join(' · ')}) in frets ${lo}–${hi}.`;
+      } else {
+        const degIdx = 1 + Math.floor(Math.random() * (ivs.length - 1));
+        const degSem = ivs[degIdx];
+        const targetPc = (root + degSem) % 12;
+        const degLbl = DEGREE_LABELS[degSem % 12];
+        state.q = {
+          type:'scales', scaleTask:'degree', root, sname, ivs, degSem, targetPc, targetString:s, rootAnchorKeys,
+          foundKeys:new Set(), wrongKeys:new Set(), revealed:new Set(), done:false
+        };
+        $('promptText').textContent = `${nameOf(root)} ${sname}: find ${degLbl} (${ordinal(degIdx + 1)})`;
+        $('promptSub').textContent = modeInfo
+          ? `${modeInfo.char} · Frets ${lo}–${hi}.`
+          : `Tap matching note on frets ${lo}–${hi}.`;
+      }
     } else if (state.mode === 'intervals') {
       const root = pickRoot();
       const gList = state.intervalGroups.includes('All') ? ['All'] : state.intervalGroups;
       const sems = [...new Set(gList.flatMap(g => INTERVAL_GROUPS[g] || INTERVAL_GROUPS.All))];
-      const sem = sems[Math.floor(Math.random() * sems.length)];
+      const fittingSems = (!state.earTrain && state.intervalStringMode === 'Same string')
+        ? sems.filter(x => x <= (hi - lo))
+        : sems;
+      const effectiveStrMode = (!state.earTrain && state.intervalStringMode === 'Same string' && !fittingSems.length)
+        ? 'Any'
+        : state.intervalStringMode;
+      const usableSems = fittingSems.length ? fittingSems : sems;
+      const sem = usableSems[Math.floor(Math.random() * usableSems.length)];
       const iv = INTERVALS.find(x => x.sem === sem) || INTERVALS[7];
       const dir = state.intervalDir === 'Both'
         ? (Math.random() < 0.5 ? 'Ascending' : 'Descending')
         : state.intervalDir;
       const targetPc = dir === 'Descending' ? (root - iv.sem + 12) % 12 : (root + iv.sem) % 12;
-      state.q = {
-        type:'intervals', root, targetPc, targetString:s,
-        foundKeys:new Set(), wrongKeys:new Set(), revealed:new Set(), done:false
-      };
-      $('promptText').textContent = `${iv.name} ${dir === 'Descending' ? 'below' : 'above'} ${nameOf(root)}`;
-      $('promptSub').textContent = `${dir} · Interval ${iv.abbr} (${iv.sem} semitones).`;
+      const rootAnchorKeys = new Set();
+      let anchorString = s;
+      if (!state.earTrain) {
+        const candidates = [];
+        for (const st of strings) {
+          for (let f = lo; f <= hi; f++) {
+            if (pcAt(st, f) !== root) continue;
+            if (effectiveStrMode === 'Same string') {
+              const tf = dir === 'Descending' ? f - iv.sem : f + iv.sem;
+              if (tf < lo || tf > hi) continue;
+            }
+            candidates.push({ st, f });
+          }
+        }
+        if (candidates.length) {
+          const picked = candidates[Math.floor(Math.random() * candidates.length)];
+          anchorString = picked.st;
+          if (state.showRoot) rootAnchorKeys.add(keyOf(picked.st, picked.f));
+        }
+      }
+
+      if (state.earTrain) {
+        state.q = {
+          type:'intervals-ear', root, sem:iv.sem, ivName:iv.name, ivAbbr:iv.abbr, dir, targetPc, targetString:s, earHidden:true,
+          foundKeys:new Set(), wrongKeys:new Set(), revealed:new Set(), done:false
+        };
+        $('promptText').innerHTML = `${hiddenPrompt} <span style="font-size:15px;font-weight:700;color:var(--muted)">Identify the interval</span>`;
+        $('promptSub').textContent = `${state.intervalPlayMode} · ${dir} from ${nameOf(root)}`;
+        renderIntervalChoices(iv.sem, sems);
+        $('noteChoices').classList.add('on');
+      } else {
+        state.q = {
+          type:'intervals', root, sem:iv.sem, dir, targetPc, targetString:anchorString, rootAnchorKeys, effectiveStrMode,
+          foundKeys:new Set(), wrongKeys:new Set(), revealed:new Set(), done:false
+        };
+        const strNote = effectiveStrMode === 'Any'
+          ? (state.intervalStringMode === 'Same string' ? ' · widened to any string' : '')
+          : ` · ${effectiveStrMode}`;
+        $('promptText').textContent = `${iv.name} ${dir === 'Descending' ? 'below' : 'above'} ${nameOf(root)}`;
+        $('promptSub').textContent = `${dir} · ${iv.abbr} (${iv.sem} semitones)${strNote} · Frets ${lo}–${hi}.`;
+      }
     }
+    $('replayBtn').classList.add('show');
     renderBoard();
+    playQuestionAudio(state.q);
+  }
+
+  function lockChoiceButtons(wrap, isMatch, clickedBtn, correctMsg, wrongMsg) {
+    wrap.querySelectorAll('button').forEach(b => {
+      b.disabled = true;
+      if (isMatch(b)) b.classList.add('choice-good');
+    });
+    if (clickedBtn && !isMatch(clickedBtn)) clickedBtn.classList.add('choice-bad');
+    finish(isMatch(clickedBtn), isMatch(clickedBtn) ? correctMsg : wrongMsg);
   }
 
   function renderNoteChoices() {
     const wrap = $('noteChoices');
-    const names = state.useFlats ? FLATS : SHARPS;
-    wrap.innerHTML = names.map((n, pc) => `<button type="button" data-pc="${pc}">${n}</button>`).join('');
+    const onlyNat = state.nameAccidentals === 'naturals';
+    const items = [];
+    for (let pc = 0; pc < 12; pc++) {
+      if (onlyNat && !NATURALS_SET.has(pc)) continue;
+      const lbl = onlyNat ? SHARPS[pc] : ENHARMONICS[pc];
+      items.push(`<button type="button" data-pc="${pc}">${lbl}</button>`);
+    }
+    wrap.innerHTML = items.join('');
     wrap.querySelectorAll('button').forEach(btn => {
       btn.onclick = () => {
-        if (!state.active || state.paused || !state.q || state.q.done || state.q.type !== 'name') return;
-        const guess = Number(btn.dataset.pc);
-        if (guess === state.q.targetPc) finish(true, `Correct — ${nameOf(guess)}!`);
-        else finish(false, `That was ${nameOf(state.q.targetPc)}.`);
+        if (!state.active || state.paused || !state.q || state.q.done || (state.q.type !== 'name' && state.q.type !== 'name-ear')) return;
+        const target = state.q.targetPc;
+        lockChoiceButtons(
+          wrap,
+          b => Number(b.dataset.pc) === target,
+          btn,
+          `Correct — ${nameOf(target)}!`,
+          `That was ${nameOf(target)}.`
+        );
+      };
+    });
+  }
+
+  function renderChordChoices(answer, pool) {
+    const wrap = $('noteChoices');
+    const allNames = Object.keys(CHORDS);
+    let opts = [...pool];
+    if (opts.length < 4) {
+      const extras = shuffle(allNames.filter(n => !opts.includes(n))).slice(0, 6 - opts.length);
+      opts = shuffle([...opts, ...extras]);
+    } else if (opts.length > 8) {
+      opts = shuffle([answer, ...shuffle(opts.filter(n => n !== answer)).slice(0, 7)]);
+    } else {
+      opts = shuffle(opts);
+    }
+    wrap.innerHTML = opts.map(name => `<button type="button" data-cname="${name}">${name}</button>`).join('');
+    wrap.querySelectorAll('button').forEach(btn => {
+      btn.onclick = () => {
+        if (!state.active || state.paused || !state.q || state.q.done || state.q.type !== 'chords-ear') return;
+        lockChoiceButtons(
+          wrap,
+          b => b.dataset.cname === answer,
+          btn,
+          `Correct — ${nameOf(state.q.root)} ${answer}!`,
+          `That was ${nameOf(state.q.root)} ${answer}.`
+        );
+      };
+    });
+  }
+
+  function renderScaleChoices(answer, pool) {
+    const wrap = $('noteChoices');
+    const allNames = Object.keys(SCALES);
+    let opts = [...pool];
+    if (opts.length < 4) {
+      const extras = shuffle(allNames.filter(n => !opts.includes(n))).slice(0, 5 - opts.length);
+      opts = shuffle([...opts, ...extras]);
+    } else if (opts.length > 6) {
+      opts = shuffle([answer, ...shuffle(opts.filter(n => n !== answer)).slice(0, 5)]);
+    } else {
+      opts = shuffle(opts);
+    }
+    wrap.innerHTML = opts.map(name => `<button type="button" data-sname="${name}">${name}</button>`).join('');
+    wrap.querySelectorAll('button').forEach(btn => {
+      btn.onclick = () => {
+        if (!state.active || state.paused || !state.q || state.q.done || state.q.type !== 'scales-ear') return;
+        lockChoiceButtons(
+          wrap,
+          b => b.dataset.sname === answer,
+          btn,
+          `Correct — ${nameOf(state.q.root)} ${answer}!`,
+          `That was ${nameOf(state.q.root)} ${answer}.`
+        );
+      };
+    });
+  }
+
+  function renderIntervalChoices(answerSem, sems) {
+    const wrap = $('noteChoices');
+    let pool = [...sems];
+    if (pool.length < 4) {
+      const extras = shuffle(INTERVALS.filter(x => x.sem > 0 && !pool.includes(x.sem)).map(x => x.sem)).slice(0, 6 - pool.length);
+      pool = [...pool, ...extras].sort((a, b) => a - b);
+    }
+    wrap.innerHTML = pool.map(sem => {
+      const iv = INTERVALS.find(x => x.sem === sem);
+      return `<button type="button" data-sem="${sem}" title="${iv.name}">${iv.abbr}</button>`;
+    }).join('');
+    wrap.querySelectorAll('button').forEach(btn => {
+      btn.onclick = () => {
+        if (!state.active || state.paused || !state.q || state.q.done || state.q.type !== 'intervals-ear') return;
+        const iv = INTERVALS.find(x => x.sem === answerSem);
+        lockChoiceButtons(
+          wrap,
+          b => Number(b.dataset.sem) === answerSem,
+          btn,
+          `Correct — ${iv.name} (${iv.abbr})!`,
+          `That was ${iv.name} (${iv.abbr}).`
+        );
       };
     });
   }
@@ -1535,20 +1983,45 @@ kbd{
   // Chord / Triad Tap Handler
   function triTap(s, f) {
     const q = state.q;
+    if (q.cBounds && (!q.cBounds.strings.includes(s) || f < q.cBounds.lo || f > q.cBounds.hi)) {
+      const sLo = q.cBounds.strings[0] + 1;
+      const sHi = q.cBounds.strings[q.cBounds.strings.length - 1] + 1;
+      setFeedback(`Outside ${q.voicing} (strings ${sLo}–${sHi}, frets ${q.cBounds.lo}–${q.cBounds.hi}).`, 'bad');
+      return;
+    }
     const k = keyOf(s, f);
     const pc = pcAt(s, f);
+    const midi = midiAt(s, f);
     const deg = degOf(pc, q.root);
     if (q.pcs.has(pc)) {
       q.foundKeys.add(k);
       q.foundPcs.add(pc);
+      if (!q.tappedNotes.some(n => n.s === s && n.f === f)) q.tappedNotes.push({ s, f, midi, pc });
       setFeedback(`Chord tone ${deg} (${q.foundPcs.size}/${q.pcs.size})`, 'good');
       renderBoard();
       if (q.foundPcs.size >= q.pcs.size) {
-        finish(true, `${nameOf(q.root)} ${q.cname} complete!`);
+        const lowest = [...q.tappedNotes].sort((a, b) => a.midi - b.midi)[0];
+        if (q.invId && q.invId !== 'all' && lowest && lowest.pc !== q.bassPc) {
+          revealChordPositions(q);
+          finish(false, `Right notes, wrong bass! ${q.invLabel} needs ${nameOf(q.bassPc)} lowest (you played ${nameOf(lowest.pc)}).`);
+        } else {
+          finish(true, `${nameOf(q.root)} ${q.cname} complete!`);
+        }
       }
     } else {
       q.wrongKeys.add(k);
+      revealChordPositions(q);
       finish(false, `${deg} is not in ${nameOf(q.root)} ${q.cname}.`);
+    }
+  }
+
+  function revealChordPositions(q) {
+    const b = q.cBounds || { lo:0, hi:state.maxFret, strings:[0,1,2,3,4,5] };
+    for (const st of b.strings) {
+      for (let f = b.lo; f <= b.hi; f++) {
+        const k = keyOf(st, f);
+        if (q.pcs.has(pcAt(st, f)) && !q.foundKeys.has(k)) q.revealed.add(k);
+      }
     }
   }
 
@@ -1584,13 +2057,18 @@ kbd{
     }
 
     const q = state.q;
+    const [lo, hi] = activeFretBounds();
     if (q.type === 'notes-all') {
       if (q.foundKeys.has(k)) return;
       if (q.targetKeys.has(k)) {
         q.foundKeys.add(k);
         q.wrongKeys.delete(k);
-        $('promptSub').textContent = `All strings · ${q.foundKeys.size} / ${q.targetKeys.size} found`;
-        setFeedback(`${nameOf(pc)} found! (${q.foundKeys.size}/${q.targetKeys.size})`, 'good');
+        $('promptSub').textContent = q.earHidden
+          ? `Listen & find ${state.exactOctave ? 'exact pitch' : 'all occurrences'} (frets ${lo}–${hi}) · ${q.foundKeys.size} / ${q.targetKeys.size} found`
+          : `Frets ${lo}–${hi} · ${q.foundKeys.size} / ${q.targetKeys.size} found`;
+        setFeedback(q.earHidden
+          ? `Match! (${q.foundKeys.size}/${q.targetKeys.size})`
+          : `${nameOf(pc)} found! (${q.foundKeys.size}/${q.targetKeys.size})`, 'good');
         renderBoard();
         if (q.foundKeys.size >= q.targetKeys.size) {
           finish(true, `All ${q.targetKeys.size} ${nameOf(q.targetPc)} locations found!`);
@@ -1598,31 +2076,80 @@ kbd{
       } else {
         q.wrongKeys.add(k);
         state.streak = 0;
-        q.targetKeys.forEach(tk => { if (!q.foundKeys.has(tk)) q.revealed.add(tk); });
-        setFeedback(`That's ${nameOf(pc)} — keep finding the remaining ${nameOf(q.targetPc)} spots.`, 'bad');
+        setFeedback(q.earHidden
+          ? `That's ${nameOf(pc)} — try again! (${q.foundKeys.size}/${q.targetKeys.size} found)`
+          : `That's ${nameOf(pc)} — keep finding ${nameOf(q.targetPc)}!`, 'bad');
         updateMetrics();
         renderBoard();
       }
     } else if (q.type === 'notes-one') {
-      if (s === q.targetString && pc === q.targetPc) {
+      const exactOk = !(state.earTrain && state.exactOctave) || midiAt(s, f) === q.targetMidi;
+      if (s === q.targetString && pc === q.targetPc && exactOk) {
         q.foundKeys.add(k);
         finish(true, `Correct — ${nameOf(pc)}!`);
       } else {
         q.wrongKeys.add(k);
-        for (let ff = 0; ff <= state.maxFret; ff++) {
-          if (pcAt(q.targetString, ff) === q.targetPc) q.revealed.add(keyOf(q.targetString, ff));
+        for (let ff = lo; ff <= hi; ff++) {
+          const match = (state.earTrain && state.exactOctave)
+            ? midiAt(q.targetString, ff) === q.targetMidi
+            : pcAt(q.targetString, ff) === q.targetPc;
+          if (match) q.revealed.add(keyOf(q.targetString, ff));
         }
-        finish(false, `That's ${nameOf(pc)} on string ${s + 1}.`);
+        finish(false, exactOk ? `That's ${nameOf(pc)} on string ${s + 1}.` : `Wrong octave! Target was ${nameOf(q.targetPc)}.`);
       }
     } else if (q.type === 'chords') {
       triTap(s, f);
-    } else if (q.type === 'scales' || q.type === 'intervals' || q.type === 'modes') {
+    } else if (q.type === 'scales' && q.scaleTask === 'build') {
+      if (q.scalePcs.has(pc)) {
+        q.foundKeys.add(k);
+        q.foundPcs.add(pc);
+        setFeedback(`${degOf(pc, q.root)} (${nameOf(pc)}) — ${q.foundPcs.size}/${q.scalePcs.size}`, 'good');
+        renderBoard();
+        if (q.foundPcs.size >= q.scalePcs.size) {
+          finish(true, `${nameOf(q.root)} ${q.sname} complete!`);
+        }
+      } else {
+        q.wrongKeys.add(k);
+        for (const st of activeStrings()) {
+          for (let ff = lo; ff <= hi; ff++) {
+            if (q.scalePcs.has(pcAt(st, ff)) && !q.foundKeys.has(keyOf(st, ff))) q.revealed.add(keyOf(st, ff));
+          }
+        }
+        finish(false, `${nameOf(pc)} (${degOf(pc, q.root)}) is not in ${nameOf(q.root)} ${q.sname}.`);
+      }
+    } else if (q.type === 'scales') {
       if (pc === q.targetPc) {
+        q.foundKeys.add(k);
+        finish(true, `Correct — ${nameOf(pc)} (${degOf(pc, q.root)})!`);
+      } else {
+        q.wrongKeys.add(k);
+        for (const st of activeStrings()) {
+          for (let ff = lo; ff <= hi; ff++) {
+            if (pcAt(st, ff) === q.targetPc) q.revealed.add(keyOf(st, ff));
+          }
+        }
+        finish(false, `That's ${nameOf(pc)}; target was ${nameOf(q.targetPc)} (${degOf(q.targetPc, q.root)}).`);
+      }
+    } else if (q.type === 'intervals') {
+      const strMode = q.effectiveStrMode || state.intervalStringMode;
+      const strOk = strMode === 'Any'
+        || (strMode === 'Same string' && s === q.targetString)
+        || (strMode === 'Cross string' && s !== q.targetString);
+      if (pc === q.targetPc && strOk) {
         q.foundKeys.add(k);
         finish(true, `Correct — ${nameOf(pc)}!`);
       } else {
         q.wrongKeys.add(k);
-        finish(false, `That's ${nameOf(pc)}; target was ${nameOf(q.targetPc)}.`);
+        for (const st of activeStrings()) {
+          const validSt = strMode === 'Any'
+            || (strMode === 'Same string' && st === q.targetString)
+            || (strMode === 'Cross string' && st !== q.targetString);
+          if (!validSt) continue;
+          for (let ff = lo; ff <= hi; ff++) {
+            if (pcAt(st, ff) === q.targetPc) q.revealed.add(keyOf(st, ff));
+          }
+        }
+        finish(false, !strOk && pc === q.targetPc ? `Right note, wrong string constraint (${strMode}).` : `That's ${nameOf(pc)}; target was ${nameOf(q.targetPc)}.`);
       }
     }
   }
@@ -1639,7 +2166,6 @@ kbd{
     for (let s = 0; s < 6; s++) {
       const sh = (1.1 + s * 0.42).toFixed(2);
       html += `<div class="srow" data-s="${s}" style="--sh:${sh}px">`;
-      html += `<button type="button" class="sname" data-open="${s}" title="Play open string ${names[s]}">${names[s]}</button>`;
       for (let f = 0; f <= state.maxFret; f++) {
         const k = keyOf(s, f);
         const pc = pcAt(s, f);
@@ -1649,7 +2175,8 @@ kbd{
         if ((s === 1 || s === 4) && (f === 12 || f === 24)) cls.push('inlay');
 
         let dotTxt = '';
-        if (state.showNotes) { cls.push('hint'); dotTxt = labelOf(pc); }
+        const hideHintsForQuiz = state.active && !state.paused && state.q && !state.q.done;
+        if (state.showNotes && !hideHintsForQuiz) { cls.push('hint'); dotTxt = labelOf(pc); }
         if (state.refOverlay) {
           if (state.refOverlay.pcs.has(pc)) {
             const iv = ((pc - state.refOverlay.root) % 12 + 12) % 12;
@@ -1663,26 +2190,32 @@ kbd{
         }
         if (state.marks.has(k)) { cls.push('marked'); dotTxt = labelOf(pc); }
 
+        if (state.active && state.posRange !== 'all') {
+          const [lo, hi] = activeFretBounds();
+          if (f < lo || f > hi) cls.push('out-of-box');
+        }
         if (state.q) {
-          const qLbl = state.q.type === 'chords' ? degOf(pc, state.q.root) : labelOf(pc);
+          const qLbl = (state.q.type === 'chords' || (state.q.type === 'scales' && state.q.scaleTask === 'build'))
+            ? degOf(pc, state.q.root) : labelOf(pc);
+          if (state.q.rootAnchorKeys && state.q.rootAnchorKeys.has(k) && !(state.q.foundKeys && state.q.foundKeys.has(k))) {
+            cls.push('root-anchor'); dotTxt = nameOf(pc);
+          }
           if (state.q.revealed && state.q.revealed.has(k)) { cls.push('answer'); dotTxt = qLbl; }
           if (state.q.foundKeys && state.q.foundKeys.has(k)) { cls.push('correct'); dotTxt = qLbl; }
           if (state.q.wrongKeys && state.q.wrongKeys.has(k)) { cls.push('wrong'); dotTxt = qLbl; }
           if (state.q.highlightKey === k) { cls.push('selected'); dotTxt = '?'; }
         }
+        if (f === 0 && !dotTxt) { cls.push('open-name'); dotTxt = names[s]; }
         html += `<button type="button" class="${cls.join(' ')}" data-s="${s}" data-f="${f}" aria-label="String ${s + 1} fret ${f}"><span class="dot">${dotTxt}</span></button>`;
       }
       html += '</div>';
     }
 
-    html += '<div class="labels"><div class="sticky-col"></div>';
-    for (let f = 0; f <= state.maxFret; f++) html += `<div>${f}</div>`;
+    html += '<div class="labels">';
+    for (let f = 0; f <= state.maxFret; f++) html += `<div${f === 0 ? ' class="sticky-col"' : ''}>${f}</div>`;
     html += '</div>';
 
     board.innerHTML = html;
-    board.querySelectorAll('.sname').forEach(btn => {
-      btn.onclick = () => tap(Number(btn.dataset.open), 0);
-    });
     board.querySelectorAll('.fret').forEach(btn => {
       btn.onclick = () => tap(Number(btn.dataset.s), Number(btn.dataset.f));
     });
@@ -1798,8 +2331,15 @@ kbd{
       .slice(0, 6);
     $('weakList').innerHTML = entries.length
       ? entries.map(([k, [att, miss]]) => {
-          const [s, pc] = k.split(':').map(Number);
-          return `<div class="weak-item"><span>String ${curTuning().names[s]} (${s + 1}) · <b>${nameOf(pc)}</b></span><span style="color:var(--bad)">${miss}/${att} missed</span></div>`;
+          const parsed = parseWeakKey(k);
+          if (!parsed) return '';
+          if (parsed.kind === 'chord') {
+            return `<div class="weak-item"><span>Chord · <b>${parsed.label}</b></span><span style="color:var(--bad)">${miss}/${att} missed</span></div>`;
+          }
+          const tObj = TUNINGS.find(t => t.id === parsed.tuningId) || curTuning();
+          const sName = tObj.names[parsed.s] || '?';
+          const tTag = parsed.tuningId !== state.tuningId ? ` (${tObj.label.split(' (')[0]})` : '';
+          return `<div class="weak-item"><span>String ${sName} (${parsed.s + 1})${tTag} · <b>${nameOf(parsed.pc)}</b></span><span style="color:var(--bad)">${miss}/${att} missed</span></div>`;
         }).join('')
       : `<div style="color:var(--muted)">No misses logged yet. Keep practicing!</div>`;
   }
@@ -1839,7 +2379,37 @@ kbd{
     $('flatsBtn').classList.toggle('on', state.useFlats);
 
     $('selectAll').checked = state.selectAll;
-    $('notesOpts').style.display = 'none';
+    $('selectAllLabel').classList.toggle('on', state.selectAll);
+    $('selectAllLabel').style.display = state.mode === 'notes' ? 'inline-flex' : 'none';
+
+    $('earTrain').checked = state.earTrain;
+    $('earTrainLabel').classList.toggle('on', state.earTrain);
+    const earLabels = {
+      notes: 'Ear training (hide note)',
+      name: 'Ear training (blind pitch)',
+      chords: 'Ear training (ID quality)',
+      scales: 'Ear training (ID scale)',
+      intervals: 'Ear training (ID interval)'
+    };
+    $('earTrainText').textContent = earLabels[state.mode] || 'Ear training';
+
+    $('exactOctave').checked = state.exactOctave;
+    $('exactOctaveLabel').classList.toggle('on', state.exactOctave);
+    $('exactOctaveLabel').style.display = (state.mode === 'notes' && state.earTrain) ? 'inline-flex' : 'none';
+
+    $('showRoot').checked = state.showRoot;
+    $('showRootLabel').classList.toggle('on', state.showRoot);
+    $('showRootLabel').style.display = ((state.mode === 'scales' || state.mode === 'intervals') && !state.earTrain) ? 'inline-flex' : 'none';
+
+    const helpMap = {
+      notes: '<b>Select all:</b> find every spot in any order. <b>Ear training:</b> hides the note name.',
+      name: '<b>Ear training:</b> hides the fretboard dot so you name the pitch strictly by ear (A–G keys).',
+      chords: '<b>Inversions enforced:</b> play the required bass note lowest. <b>Ear training:</b> ID chord quality by ear.',
+      scales: '<b>Build scale</b> lets you tap all degrees in a box. <b>Ear training:</b> ID the scale/mode by ear.',
+      intervals: 'Toggle <b>Melodic/Harmonic</b> &amp; string constraint below. <b>Ear training:</b> ID the interval by ear.'
+    };
+    $('modeHelp').innerHTML = helpMap[state.mode] || '';
+    $('notesOpts').style.display = 'flex';
 
     $('markMode').classList.toggle('on', state.markMode);
     $('markMode').textContent = `Mark: ${state.markMode ? 'ON' : 'OFF'} (K)`;
@@ -1874,31 +2444,62 @@ kbd{
         </div>
       </details>`;
     const names = curTuning().names;
+    const strChips = chip('All', state.stringFilters.includes('all'), 'data-sf="all"') +
+      names.map((n, i) => chip(n, state.stringFilters.includes(String(i)), `data-sf="${i}"`)).join('');
+    const boxRow = `<div class="opt-row">
+      <span class="opt-label">Frets</span>
+      ${POS_RANGES.map(r => chip(r.label, state.posRange === r.id, `data-pr="${r.id}"`)).join('')}
+    </div>`;
 
     if (state.mode === 'notes') {
-      const strChips = chip('All', state.stringFilters.includes('all'), 'data-sf="all"') +
-        names.map((n, i) => chip(n, state.stringFilters.includes(String(i)), `data-sf="${i}"`)).join('');
+      const noteSummary = state.noteFilters.includes('All') || !state.noteFilters.length
+        ? 'All notes'
+        : state.noteFilters.map(pc => nameOf(Number(pc))).join(', ');
+      const natSet = ['0','2','4','5','7','9','11'];
+      const accSet = ['1','3','6','8','10'];
+      const isNaturals = !state.noteFilters.includes('All') && state.noteFilters.length === natSet.length && natSet.every(x => state.noteFilters.includes(x));
+      const isAccs = !state.noteFilters.includes('All') && state.noteFilters.length === accSet.length && accSet.every(x => state.noteFilters.includes(x));
       wrap.innerHTML = `
-        <div class="opt-row">
-          <span class="opt-label">Mode</span>
-          ${chip('Select all locations', state.selectAll, 'data-sa="toggle"')}
-        </div>
+        <details class="opt-details" id="noteQualDetails" ${state.noteQualOpen ? 'open' : ''}>
+          <summary class="opt-summary">
+            <span class="opt-summary-left">
+              <span class="opt-label" style="padding:0">Quality</span>
+              <span class="opt-summary-val">${noteSummary}</span>
+            </span>
+            <span class="opt-chev" aria-hidden="true">▾</span>
+          </summary>
+          <div class="opt-panel">
+            <div class="opt-cat">
+              <div class="opt-cat-title">Quick Groups</div>
+              <div class="opt-cat-chips">
+                ${chip('All notes', state.noteFilters.includes('All'), 'data-nf="All"')}
+                ${chip('Naturals (C–B)', isNaturals, 'data-nf="naturals"')}
+                ${chip('Accidentals (#/b)', isAccs, 'data-nf="accidentals"')}
+              </div>
+            </div>
+            <div class="opt-cat">
+              <div class="opt-cat-title">Specific Notes (Multi-select)</div>
+              <div class="opt-cat-chips">
+                ${SHARPS.map((_, pc) => chip(nameOf(pc), state.noteFilters.includes(String(pc)), `data-nf="${pc}"`)).join('')}
+              </div>
+            </div>
+          </div>
+        </details>
         <div class="opt-row">
           <span class="opt-label">String</span>${strChips}
-        </div>`;
+        </div>` + boxRow;
+      const nqDet = $('noteQualDetails');
+      if (nqDet) nqDet.ontoggle = () => { state.noteQualOpen = nqDet.open; };
     } else if (state.mode === 'name') {
       wrap.innerHTML = `
-        <div class="opt-row">
-          <span class="opt-label">Range</span>
-          ${chip('Open–5', state.nameRange === '5', 'data-nr="5"')}
-          ${chip('0–12', state.nameRange === '12', 'data-nr="12"')}
-          ${chip('All frets', state.nameRange === 'all', 'data-nr="all"')}
-        </div>
         <div class="opt-row">
           <span class="opt-label">Notes</span>
           ${chip('Naturals only', state.nameAccidentals === 'naturals', 'data-na="naturals"')}
           ${chip('With #/b', state.nameAccidentals === 'all', 'data-na="all"')}
-        </div>`;
+        </div>
+        <div class="opt-row">
+          <span class="opt-label">String</span>${strChips}
+        </div>` + boxRow;
     } else if (state.mode === 'chords') {
       const qualSummary = state.chordQualities.includes('All')
         ? 'All chords'
@@ -1931,7 +2532,11 @@ kbd{
         <div class="opt-row">
           <span class="opt-label">Inversion</span>
           ${INVERSIONS.map(inv => chip(inv.label, state.chordInvs.includes(inv.id), `data-ci="${inv.id}"`)).join('')}
-        </div>`;
+        </div>
+        <div class="opt-row">
+          <span class="opt-label">Voicing</span>
+          ${CHORD_VOICINGS.map(v => chip(v.label, state.chordVoicings.includes(v.id), `data-cv="${v.id}"`)).join('')}
+        </div>` + boxRow;
       const cqDet = $('chordQualDetails');
       if (cqDet) cqDet.ontoggle = () => { state.chordQualOpen = cqDet.open; };
     } else if (state.mode === 'scales') {
@@ -1962,7 +2567,12 @@ kbd{
               </div>
             `).join('')}
           </div>
-        </details>`;
+        </details>
+        <div class="opt-row">
+          <span class="opt-label">Task</span>
+          ${chip('Find degree', state.scaleTask === 'degree', 'data-st="degree"')}
+          ${chip('Build full scale', state.scaleTask === 'build', 'data-st="build"')}
+        </div>` + boxRow;
       const sqDet = $('scaleQualDetails');
       if (sqDet) sqDet.ontoggle = () => { state.scaleQualOpen = sqDet.open; };
     } else if (state.mode === 'intervals') {
@@ -1987,7 +2597,13 @@ kbd{
         <div class="opt-row">
           <span class="opt-label">Dir</span>
           ${['Ascending','Descending','Both'].map(d => chip(d, state.intervalDir === d, `data-id="${d}"`)).join('')}
-        </div>`;
+          <span class="opt-label" style="margin-left:6px">Play</span>
+          ${['Melodic','Harmonic'].map(p => chip(p, state.intervalPlayMode === p, `data-ip="${p}"`)).join('')}
+        </div>
+        <div class="opt-row">
+          <span class="opt-label">Strings</span>
+          ${['Any','Same string','Cross string'].map(sm => chip(sm, state.intervalStringMode === sm, `data-ism="${sm}"`)).join('')}
+        </div>` + boxRow;
     }
 
     const rtDet = $('rootOptDetails');
@@ -1997,7 +2613,13 @@ kbd{
 
     wrap.querySelectorAll('button').forEach(btn => {
       btn.onclick = () => {
-        if (btn.dataset.sa) { state.selectAll = !state.selectAll; $('selectAll').checked = state.selectAll; }
+        if (btn.dataset.nf !== undefined) {
+          const v = btn.dataset.nf;
+          if (v === 'All') state.noteFilters = ['All'];
+          else if (v === 'naturals') state.noteFilters = ['0','2','4','5','7','9','11'];
+          else if (v === 'accidentals') state.noteFilters = ['1','3','6','8','10'];
+          else state.noteFilters = toggleMulti(state.noteFilters, v, 'All');
+        }
         else if (btn.dataset.sf !== undefined) {
           state.stringFilters = toggleMulti(state.stringFilters, btn.dataset.sf, 'all');
           state.stringFilter = state.stringFilters.length === 1 ? state.stringFilters[0] : 'all';
@@ -2012,9 +2634,14 @@ kbd{
         else if (btn.dataset.sc) state.scaleFilters = toggleMulti(state.scaleFilters, btn.dataset.sc, 'All');
         else if (btn.dataset.md) state.modeFilters = toggleMulti(state.modeFilters, btn.dataset.md, 'All');
         else if (btn.dataset.ig) state.intervalGroups = toggleMulti(state.intervalGroups, btn.dataset.ig, 'All');
+        else if (btn.dataset.pr) state.posRange = btn.dataset.pr;
+        else if (btn.dataset.st) state.scaleTask = btn.dataset.st;
+        else if (btn.dataset.ip) state.intervalPlayMode = btn.dataset.ip;
+        else if (btn.dataset.ism) state.intervalStringMode = btn.dataset.ism;
         else if (btn.dataset.id) state.intervalDir = btn.dataset.id;
         saveDB();
         renderModeOpts();
+        renderBoard();
         if (state.active) nextQ();
       };
     });
@@ -2038,9 +2665,16 @@ kbd{
     }
   };
 
-  $('tuning').onchange = e => { state.tuningId = e.target.value; populateTuningSelects(); renderBoard(); };
-  $('fretRange').onchange = e => { state.maxFret = Number(e.target.value); populateTuningSelects(); renderBoard(); };
-  $('stringFilter').onchange = e => { state.stringFilter = e.target.value; };
+  $('tuning').onchange = e => { state.tuningId = e.target.value; populateTuningSelects(); renderModeOpts(); renderBoard(); if (state.active) nextQ(); };
+  $('fretRange').onchange = e => { state.maxFret = Number(e.target.value); populateTuningSelects(); renderBoard(); if (state.active) nextQ(); };
+  $('stringFilter').onchange = e => {
+    state.stringFilter = e.target.value;
+    state.stringFilters = [e.target.value];
+    saveDB();
+    renderModeOpts();
+    if (state.active) nextQ();
+  };
+  $('replayBtn').onclick = () => { if (state.active && state.q) playQuestionAudio(state.q); };
   $('leftyBtn').onclick = () => { state.lefty = !state.lefty; syncToggles(); renderBoard(); };
   $('showNotesBtn').onclick = () => { state.showNotes = !state.showNotes; syncToggles(); renderBoard(); };
   $('flatsBtn').onclick = () => { state.useFlats = !state.useFlats; populateTuningSelects(); syncToggles(); renderBoard(); renderRef(); };
@@ -2051,6 +2685,25 @@ kbd{
     state.selectAll = e.target.checked;
     syncToggles();
     if (state.active && state.mode === 'notes') nextQ();
+  };
+  $('earTrain').onchange = e => {
+    state.earTrain = e.target.checked;
+    if (state.earTrain && !state.soundOn) state.soundOn = true;
+    saveDB();
+    syncToggles();
+    if (state.active) nextQ();
+  };
+  $('exactOctave').onchange = e => {
+    state.exactOctave = e.target.checked;
+    saveDB();
+    syncToggles();
+    if (state.active && state.mode === 'notes') nextQ();
+  };
+  $('showRoot').onchange = e => {
+    state.showRoot = e.target.checked;
+    saveDB();
+    syncToggles();
+    if (state.active && (state.mode === 'scales' || state.mode === 'intervals')) nextQ();
   };
 
   document.querySelectorAll('#modeTabs button').forEach(btn => {
@@ -2112,6 +2765,14 @@ kbd{
     if (k === 'escape') {
       $('refSheet').classList.remove('open');
       $('statsOverlay').classList.remove('open');
+    } else if (state.active && !state.paused && state.q && !state.q.done &&
+               (state.q.type === 'name' || state.q.type === 'name-ear') &&
+               ['a','b','c','d','e','f','g'].includes(k)) {
+      const pcMap = { c:0, d:2, e:4, f:5, g:7, a:9, b:11 };
+      const targetBtn = $('noteChoices').querySelector(`button[data-pc="${pcMap[k]}"]`);
+      if (targetBtn && !targetBtn.disabled) targetBtn.click();
+    } else if (k === 'r') {
+      if (state.active && state.q) playQuestionAudio(state.q);
     } else if (k === 'k') {
       state.markMode = !state.markMode; syncToggles();
     } else if (k === 's') {
