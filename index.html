@@ -726,9 +726,9 @@ button:focus-visible,summary:focus-visible{outline:2px solid #64d2ff;outline-off
 .hello button{width:100%}
 #tour{position:fixed;inset:0;z-index:80;display:none}
 #tour.open{display:block}
-#tourHole{position:fixed;border-radius:18px;border:2px solid var(--accent);box-shadow:0 0 0 9999px rgba(0,0,0,.72);transition:all .35s var(--spring);pointer-events:none}
-#tourCard{position:fixed;left:14px;right:14px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:360px;margin:auto;display:flex;flex-direction:column;gap:6px;padding:16px;border-radius:22px;background:#1c1c1e;border:1px solid var(--line)}
-#tourCard.top{bottom:auto;top:calc(16px + env(safe-area-inset-top,0px))}
+#tourHole{position:fixed;border-radius:18px;border:2px solid var(--accent);box-shadow:0 0 0 9999px rgba(0,0,0,.72);transition:all .2s ease-out;pointer-events:none}
+#tourCard{position:fixed;left:14px;right:14px;top:0;max-width:360px;margin:auto;display:flex;flex-direction:column;gap:6px;padding:16px;border-radius:22px;background:#1c1c1e;border:1px solid var(--line)}
+@media (max-height:500px){#tourCard{left:auto;width:300px;padding:12px}}
 #tourCard small,#tourCard span{color:var(--muted);font-size:12.5px}
 #tourCard div{display:flex;justify-content:space-between;margin-top:6px}
 </style>
@@ -4395,16 +4395,29 @@ button:focus-visible,summary:focus-visible{outline:2px solid #64d2ff;outline-off
     ['#guideBtn', 'Need help?', 'The full guide is always here.']
   ];
   let tourStep = -1;
+  let tourRaf = 0;
+  // Re-measured every frame, so the ring stays on its target if anything moves
+  function followTour() {
+    if (tourStep < 0) return;
+    const b = document.querySelector(TOUR[tourStep][0]).getBoundingClientRect(), card = $('tourCard'), h = card.offsetHeight;
+    Object.assign($('tourHole').style, { left:`${b.left - 6}px`, top:`${b.top - 6}px`, width:`${b.width + 12}px`, height:`${b.height + 12}px` });
+    const below = b.bottom + 16, above = b.top - 16 - h;
+    const top = below + h <= innerHeight - 8 ? below : above >= 8 ? above : innerHeight - h - 12;
+    card.style.top = `${Math.max(8, Math.min(top, innerHeight - h - 8))}px`;
+    tourRaf = requestAnimationFrame(followTour);
+  }
   function placeTour() {
     if (tourStep < 0) return;
-    const [sel, title, text] = TOUR[tourStep], el = document.querySelector(sel);
-    el.scrollIntoView({ block:'center', behavior:'instant' });
-    const b = el.getBoundingClientRect(), hole = $('tourHole').style, card = $('tourCard');
-    Object.assign(hole, { left:`${b.left - 6}px`, top:`${b.top - 6}px`, width:`${b.width + 12}px`, height:`${b.height + 12}px` });
+    cancelAnimationFrame(tourRaf);
+    const [sel, title, text] = TOUR[tourStep];
     $('tourCount').textContent = `${tourStep + 1} of ${TOUR.length}`;
     $('tourTitle').textContent = title; $('tourText').textContent = text;
     $('tourNext').textContent = tourStep === TOUR.length - 1 ? 'Done' : 'Next';
-    card.classList.toggle('top', b.top + b.height / 2 > innerHeight / 2);
+    // Scroll so the target and the card both fit
+    const b = document.querySelector(sel).getBoundingClientRect();
+    const top = Math.max(12, (innerHeight - b.height - 16 - $('tourCard').offsetHeight) / 2);
+    scrollBy({ top:b.top - top, behavior:'instant' });
+    followTour();
   }
   function startTour() {
     $('welcome').classList.remove('open'); $('infoOverlay').classList.remove('open');
@@ -4418,7 +4431,9 @@ button:focus-visible,summary:focus-visible{outline:2px solid #64d2ff;outline-off
   $('welcomeSkip').onclick = closeWelcome;
   $('tourSkip').onclick = endTour;
   $('tourNext').onclick = () => { if (++tourStep >= TOUR.length) endTour(); else placeTour(); };
-  window.addEventListener('resize', placeTour);
+  window.addEventListener('resize', () => setTimeout(placeTour, 250)); // wait for rotation to settle
+  $('tour').addEventListener('touchmove', e => e.preventDefault(), { passive:false });
+  $('tour').addEventListener('wheel', e => e.preventDefault(), { passive:false });
   document.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
     if (tourStep >= 0) endTour(); else if ($('welcome').classList.contains('open')) closeWelcome();
