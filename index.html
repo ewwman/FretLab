@@ -1856,22 +1856,10 @@ button:focus-visible,summary:focus-visible{outline:2px solid #64d2ff;outline-off
                 q.micNotes = q.micNotes || [];
                 q.micNotes.push({ midi: midiRound, pc });
                 const b = q.cBounds || { lo: state.minFret, hi: state.maxFret, strings: [0,1,2,3,4,5] };
-                let markedKey = null;
-                for (const st of b.strings) {
-                  for (let ff = b.lo; ff <= b.hi; ff++) {
-                    if (midiAt(st, ff) === midiRound && !q.foundKeys.has(keyOf(st, ff))) { markedKey = keyOf(st, ff); break; }
-                  }
-                  if (markedKey) break;
-                }
-                if (!markedKey) {
-                  for (const st of b.strings) {
-                    for (let ff = b.lo; ff <= b.hi; ff++) {
-                      if (pcAt(st, ff) === pc && !q.foundKeys.has(keyOf(st, ff))) { markedKey = keyOf(st, ff); break; }
-                    }
-                    if (markedKey) break;
-                  }
-                }
-                if (markedKey) q.foundKeys.add(markedKey);
+                // Re-place every heard note together, so earlier guesses can move
+                (q.micKeys || []).forEach(k => q.foundKeys.delete(k));
+                q.micKeys = placeMicNotes(q, b);
+                q.micKeys.forEach(k => q.foundKeys.add(k));
                 setFeedback(`Heard ${qDeg(pc, q)} (${nameOf(pc)}) — ${q.foundPcs.size}/${q.pcs.size}`, 'good');
                 renderBoard();
                 if (q.foundPcs.size >= q.pcs.size) {
@@ -3356,6 +3344,31 @@ button:focus-visible,summary:focus-visible{outline:2px solid #64d2ff;outline-off
       if (next) out.push(last = next);
     }
     return out.map(x => keyOf(x.st, x.f));
+  }
+  // Pitch alone can't tell the string: pick the most playable shape for all heard notes
+  function placeMicNotes(q, b) {
+    const options = q.micNotes.map(n => {
+      const find = match => b.strings.flatMap(st => {
+        const out = [];
+        for (let f = b.lo; f <= b.hi; f++) if (match(st, f) && !q.foundKeys.has(keyOf(st, f))) out.push({ st, f, m:n.midi });
+        return out;
+      });
+      const exact = find((st, f) => midiAt(st, f) === n.midi);
+      return exact.length ? exact : find((st, f) => pcAt(st, f) === n.pc);
+    }).filter(o => o.length);
+    const fixed = [...q.foundKeys].map(k => { const [st, f] = k.split(':').map(Number); return { st, f, m:midiAt(st, f) }; });
+    let best = null, bestCost = Infinity;
+    const walk = (i, picked) => {
+      if (i < options.length) { options[i].forEach(o => walk(i + 1, [...picked, o])); return; }
+      const all = [...fixed, ...picked], frets = all.map(x => x.f).filter(f => f > 0);
+      let cost = frets.length ? (Math.max(...frets) - Math.min(...frets)) * 10 : 0;
+      cost += (all.length - new Set(all.map(x => x.st)).size) * 1000; // one note per string
+      all.forEach(x => all.forEach(y => { if (x.m < y.m && x.st < y.st) cost += 100; })); // low notes on low strings
+      cost += picked.reduce((sum, x) => sum + x.f, 0) * 0.1;
+      if (cost < bestCost) { bestCost = cost; best = picked; }
+    };
+    walk(0, []);
+    return (best || []).map(x => keyOf(x.st, x.f));
   }
   function orderPlay(q, pc, key) {
     const pitch = k => midiAt(...k.split(':').map(Number));
