@@ -3065,7 +3065,7 @@ button:focus-visible,summary:focus-visible{outline:2px solid #64d2ff;outline-off
           if (f < lo || f > hi || strOut) cls.push('out-of-box');
         }
         if (state.q) {
-          const qLbl = (state.q.type === 'chords' || (state.q.type === 'scales' && state.q.scaleTask === 'build'))
+          const qLbl = (state.degreeMode && (state.q.type === 'chords' || (state.q.type === 'scales' && state.q.scaleTask === 'build')))
             ? qDeg(pc, state.q) : labelOf(pc);
           if (state.q.rootAnchorKeys && state.q.rootAnchorKeys.has(k) && !state.q.foundKeys.has(k) && !state.q.wrongKeys.has(k)) {
             cls.push('root-anchor'); dotTxt = nameOf(pc);
