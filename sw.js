@@ -1,5 +1,5 @@
 // Network first, so uploads show up; the saved copy is used when offline
-const CACHE = 'fretlab-v1';
+const CACHE = 'fretlab-v2';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
