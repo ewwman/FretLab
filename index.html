@@ -694,15 +694,18 @@ button:focus-visible,summary:focus-visible{outline:2px solid #64d2ff;outline-off
 .ex-start .btn{width:100%;min-height:48px;box-shadow:0 6px 20px rgba(0,0,0,.5)}
 #guidedPanel summary{cursor:pointer;font-weight:700;color:var(--accent-tint);font-size:13px}
 @media (max-width:640px){.tabs{gap:0}.tabs button{font-size:11.5px;padding-left:2px;padding-right:2px}}
-.welcome .modal{width:min(300px,88vw);border-radius:24px;padding:22px 20px 20px;gap:8px;text-align:center}
-.welcome .sheet-head{justify-content:center}
-.welcome #closeInfo{display:none}
-.w-sub{color:var(--muted);margin-bottom:8px}
-.w-go{padding:12px;font-size:14px}
 /* Mode tabs swipe sideways */
 .tabs,.tabs button{touch-action:pan-x pan-y}
 .tabs{width:100%;max-width:100%;min-width:0;overflow-x:auto;overscroll-behavior-x:contain;gap:4px}
 .tabs button{flex:1 0 auto;font-size:13px;padding-left:16px;padding-right:16px}
+.brand-row{width:100%;justify-content:space-between}
+#guideBtn{flex:none;width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:var(--p);color:var(--fg);font:italic 700 16px Georgia,serif;cursor:pointer}
+.guide summary{cursor:pointer;font-weight:700;color:var(--accent-tint)}
+.guide ul{margin:8px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
+#pathCount{float:right;font-weight:500;color:var(--muted)}
+#guidedPanel details>summary+*{margin-top:10px}
+#guidedPanel:has(#timedSec[open]) .ex-start{display:none}
+@media (max-width:480px){#pathList{grid-template-columns:1fr 1fr}#pathList .ref-chip{min-height:48px;padding:8px;gap:8px;font-size:11.5px}}
 </style>
 </head>
 <body>
@@ -710,7 +713,7 @@ button:focus-visible,summary:focus-visible{outline:2px solid #64d2ff;outline-off
 
   <!-- Band 1: Top Utility Strip (Sound, Mic, Metro ONLY; Tuning stays in Settings) -->
   <header class="topbar glass">
-    <div class="brand-row"><div class="brand">Fretlab <span>Guitar Trainer</span></div></div>
+    <div class="brand-row"><div class="brand">Fretlab <span>Guitar Trainer</span></div><button type="button" id="guideBtn" aria-label="How to use Fretlab">i</button></div>
     <div class="top-pills">
       <button type="button" class="pill on" id="topSound"><span class="pdot"></span>Sound</button>
       <button type="button" class="pill" id="openTuner">Tuner</button>
@@ -833,17 +836,15 @@ button:focus-visible,summary:focus-visible{outline:2px solid #64d2ff;outline-off
 
     <div id="exName"></div>
     <div id="guidedPanel">
-      <section class="ref-card ex-sec">
-        <div class="ex-head"><b>Note path</b><span id="pathCount"></span></div>
+      <details class="ref-card" name="ex" open><summary>Note path <span id="pathCount"></span></summary><div class="ex-sec">
         <progress id="pathBar" max="7" value="0" aria-label="Levels passed"></progress>
         <div>Get 8 of 10 first try to unlock the next level.</div>
         <div class="ex-grid" id="pathList"></div>
-      </section>
-      <section class="ref-card ex-sec">
-        <div class="ex-head"><b>Quick drills</b></div>
+      </div></details>
+      <details class="ref-card" name="ex"><summary>Quick drills</summary>
         <div class="ex-sec" id="drillList"></div>
-      </section>
-      <details class="ref-card"><summary>Play in time (mic)</summary>
+      </details>
+      <details class="ref-card" name="ex" id="timedSec"><summary>Play in time (mic)</summary>
         <label class="control">Key <select id="runKey"></select></label><label class="control">Scale <select id="runScale"></select></label><label class="control">Exercise <select id="runEx"></select></label><label class="control">Chords <select id="runProg"></select></label>
         <label class="control">BPM <select id="runBpm"><option>60</option><option selected>75</option><option>90</option><option>110</option></select></label>
         <div class="row-wrap"><button type="button" class="btn primary" id="runScaleBtn">Start exercise</button><button type="button" class="btn" id="runAlongBtn">Play along</button><button type="button" class="btn" id="runStop">Stop</button></div>
@@ -1164,9 +1165,6 @@ button:focus-visible,summary:focus-visible{outline:2px solid #64d2ff;outline-off
   ];
 
   // Persistent DB
-  // Read before anything is saved: no stored data means this is the very first launch
-  let firstLaunch = false;
-  try { firstLaunch = localStorage.getItem(STORAGE_KEY) === null; } catch {}
   function loadDB() {
     try {
       const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
@@ -2477,6 +2475,15 @@ button:focus-visible,summary:focus-visible{outline:2px solid #64d2ff;outline-off
           foundKeys:new Set(), wrongKeys:new Set(), revealed:new Set(), done:false };
         $('promptText').textContent = `${nameOf(root)} ${sname}: up and down`;
         $('promptSub').textContent = `Play all ${seq.length} notes in order, frets ${lo}–${hi}.`;
+        if (state.arp) {
+          const [name, tones] = state.arp, up = arpSpots(root, tones), q = state.q;
+          q.sname = name; q.ivs = tones; q.rootAnchorKeys = new Set();
+          q.spots = [...up, ...up.slice(0, -1).reverse()];
+          q.seq = q.spots.map(k => midiAt(...k.split(':').map(Number)) % 12);
+          q.revealed = new Set([q.spots[0]]);
+          $('promptText').textContent = `${nameOf(root)} ${name}: up and down`;
+          $('promptSub').textContent = `Play the lit note. ${q.seq.length} notes in order.`;
+        }
       } else if (state.scaleTask === 'build') {
         const scalePcs = new Set(ivs.map(iv => (root + iv) % 12));
         state.q = {
@@ -3317,12 +3324,28 @@ button:focus-visible,summary:focus-visible{outline:2px solid #64d2ff;outline-off
     }
     return [];
   }
+  // One playable shape: lowest root on the E or A string, then each tone near the last one
+  function arpSpots(root, tones) {
+    const all = [];
+    for (let st = 0; st < 6; st++) for (let f = state.minFret; f <= state.maxFret; f++) all.push({ st, f, m:midiAt(st, f) });
+    let last = all.filter(x => x.st >= 4 && x.m % 12 === root).sort((a, b) => a.f - b.f || b.st - a.st)[0];
+    const base = last.m, out = [last];
+    for (const iv of [...tones.slice(1), 12]) {
+      const cost = x => Math.abs(x.f - last.f) + Math.abs(x.st - last.st);
+      const next = all.filter(x => x.m === base + iv).sort((a, b) => cost(a) - cost(b))[0];
+      if (next) out.push(last = next);
+    }
+    return out.map(x => keyOf(x.st, x.f));
+  }
   function orderPlay(q, pc, key) {
+    const pitch = k => midiAt(...k.split(':').map(Number));
+    if (q.spots && key && pitch(key) !== pitch(q.spots[q.step])) { q.wrongKeys.add(key); recordMistake('Tap the lit note.'); return; }
     if (pc !== q.targetPc) { if (key) q.wrongKeys.add(key); recordMistake(`${nameOf(pc)} is out of order. Next is step ${q.step + 1}.`); return; }
     if (key) { q.wrongKeys.clear(); q.foundKeys.add(key); }
     q.step++;
     if (q.step >= q.seq.length) { finish(true, `${nameOf(q.root)} ${q.sname} up and down!`); return; }
     q.targetPc = q.seq[q.step];
+    if (q.spots) { q.foundKeys.delete(q.spots[q.step]); q.revealed = new Set([q.spots[q.step]]); }
     setFeedback(`${q.step} / ${q.seq.length}`, 'good');
     renderBoard();
   }
@@ -3349,7 +3372,7 @@ button:focus-visible,summary:focus-visible{outline:2px solid #64d2ff;outline-off
   let pathRun = null;
   let pick = null; // chosen level or drill, waiting for Start
   const goGuided = () => document.querySelector('#modeTabs [data-mode=guided]').click();
-  const BASE = { selectAll:false, earTrain:false, sprint:false, drillWeak:false, stringFilters:['all'], posRange:'all' };
+  const BASE = { arp:null, selectAll:false, earTrain:false, sprint:false, drillWeak:false, stringFilters:['all'], posRange:'all' };
   const chords = (q, extra) => ({ chordQualities:q, chordVoicings:['All'], chordInvs:['any'], chordDiatonic:false, ...extra });
   const DRILLS = [
     ['60s note sprint','notes',{ sprint:true, noteFilters:['All'] }],
@@ -3365,6 +3388,8 @@ button:focus-visible,summary:focus-visible{outline:2px solid #64d2ff;outline-off
     ['7th chords by ear','chords',chords(['Dom 7','Maj 7','Min 7'], { earTrain:true })],
     ['Pentatonic up and down','scales',{ scaleTask:'order', scaleFilters:['Minor Pentatonic'] }],
     ['Scale degrees','scales',{ scaleTask:'degree', scaleFilters:['Major (Ionian)'] }],
+    ...[['Major',[0,4,7]],['Minor',[0,3,7]],['Maj7',[0,4,7,11]],['Min7',[0,3,7,10]],['Dom7',[0,4,7,10]]]
+      .map(([n, ivs]) => [`${n} arpeggio`,'scales',{ scaleTask:'order', arp:[`${n} arpeggio`, ivs] }]),
     ['3rds and 5ths','intervals',{ intervalGroups:['3rds','4th/5th'] }],
     ['Intervals by ear','intervals',{ intervalGroups:['All'], earTrain:true }]
   ];
@@ -3482,8 +3507,8 @@ button:focus-visible,summary:focus-visible{outline:2px solid #64d2ff;outline-off
     $('pathBar').value = done;
     $('pathCount').textContent = `${done} of ${PATH.length} passed`;
     $('pathList').querySelectorAll('button').forEach(b => b.onclick = () => { pick = { i: Number(b.dataset.l) }; renderGuided(); });
-    $('drillList').innerHTML = [['notes','Notes'],['name','Naming'],['chords','Chords'],['scales','Scales'],['intervals','Intervals']].map(([mode, title]) =>
-      `<div class="ex-group"><span>${title}</span><div class="ref-chips">${DRILLS.map((d, i) => d[1] === mode ? chip(pick.d === i, `data-d="${i}"`, d[0]) : '').join('')}</div></div>`).join('');
+    $('drillList').innerHTML = [['notes','Notes'],['name','Naming'],['chords','Chords'],['scales','Scales'],['arp','Arpeggios'],['intervals','Intervals']].map(([mode, title]) =>
+      `<div class="ex-group"><span>${title}</span><div class="ref-chips">${DRILLS.map((d, i) => (d[2].arp ? 'arp' : d[1]) === mode ? chip(pick.d === i, `data-d="${i}"`, d[0]) : '').join('')}</div></div>`).join('');
     $('drillList').querySelectorAll('button').forEach(b => b.onclick = () => { pick = { d: Number(b.dataset.d) }; renderGuided(); });
     $('exStartBtn').textContent = pick.d === undefined ? `Start level ${pick.i + 1}: ${PATH[pick.i][0]}` : `Start ${DRILLS[pick.d][0]}`;
   }
@@ -4272,13 +4297,24 @@ button:focus-visible,summary:focus-visible{outline:2px solid #64d2ff;outline-off
   $('closeInfo').onclick = closeInfo;
   $('infoOverlay').onclick = e => { if (e.target === $('infoOverlay')) closeInfo(); };
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeInfo(); });
-  if (firstLaunch) {
-    saveDB();
-    showInfo('Welcome to Fretlab', '<p class="w-sub">Tap a fret to hear it, or press Start to practice.</p>' +
-      '<button type="button" class="btn primary w-go" id="welcomeGo">Start playing</button>');
-    $('infoOverlay').classList.add('welcome');
-    $('welcomeGo').onclick = closeInfo;
-  }
+  // Full walkthrough behind the info button
+  const GUIDE = [
+    ['Start here', ['Tap any fret to hear it.', 'Pick a mode, then press Start. Pause, Next and End control the round.', 'Options brings back the choices hidden during a round.', 'End shows your score and accuracy.']],
+    ['Modes', ['Notes: find the asked note on the neck.', 'Name it: name the highlighted note.', 'Chords, Scales, Intervals: build them on the neck.', 'Swipe the mode bar to see more. Hold the selected mode and slide to switch.']],
+    ['Exercises', ['Note path: get 8 of 10 first try to unlock the next level.', 'Quick drills: pick one, then press Start.', 'Play in time: scale exercises and play-along with the mic. Use headphones for play-along.']],
+    ['Mic and tuner', ['Turn on Mic to answer with your guitar, one note at a time. For chords, pick each note.', 'Mic sensitivity is in Settings. Raise it if soft notes are missed.', 'Tuner follows your chosen tuning and pauses the round.']],
+    ['Settings and metronome', ['Change tuning, fret range, left-handed view, flats and note names.', 'Turn on auto-next, the 60s sprint or the weak-spot drill.', 'Set note and metronome volume separately.', 'Metronome: tempo, tap tempo, time signature and paced questions.']],
+    ['Below the neck', ['Mark lets you pin notes on the neck.', 'Strum plays your marked notes, and Clear removes them.']],
+    ['Reference and stats', ['Reference has shapes, chords, theory, intervals and the circle of 5ths.', 'Stats shows your last 7 days, weak spots and the heatmap. Show speed reveals slow notes.', 'Set your daily goal in Stats. Progress is saved in this browser.']],
+    ['Keyboard shortcuts', ['Enter start or next, P pause, R replay, H hint.', 'M metronome, K mark, S strum down, U strum up.']]
+  ];
+  $('guideBtn').onclick = () => {
+    if (state.active && !state.paused) pauseSession();
+    stopRun();
+    showInfo('How to use Fretlab', GUIDE.map(([title, items], i) =>
+      `<details class="ref-card guide"${i ? '' : ' open'}><summary>${title}</summary><ul>${items.map(t => `<li>${t}</li>`).join('')}</ul></details>`).join(''));
+    $('infoOverlay').querySelector('.modal').scrollTop = 0;
+  };
 
   // Init
   if (state.posRange !== 'all') {
