@@ -418,7 +418,7 @@ select:focus,input[type="number"]:focus{border-color:rgba(249,115,22,0.65);box-s
 .fret.inlay::after{
   content:"";position:absolute;width:11px;height:11px;border-radius:50%;
   background:radial-gradient(circle at 30% 28%,#ffffff 0%,#e9e4da 38%,#b9c2cc 72%,#8b929e 100%);
-  opacity:.86;top:50%;transform:translateY(-50%);pointer-events:none;z-index:0;
+  opacity:.86;top:100%;transform:translateY(-50%);pointer-events:none;z-index:0;
   box-shadow:inset 0 1px 2px rgba(255,255,255,0.82),0 1px 4px rgba(0,0,0,0.75);
 }
 
@@ -719,6 +719,7 @@ button:focus-visible,summary:focus-visible{outline:2px solid #64d2ff;outline-off
 .install span{display:block;color:var(--muted);font-size:12px}
 .install button{flex:1}
 .brand::before{width:26px;height:26px;border:0;border-radius:0;box-shadow:none;filter:none;background:url(data:image/png;base64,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) center/contain no-repeat}
+.in-round #startBtn{display:none}
 </style>
 </head>
 <body>
@@ -3028,7 +3029,7 @@ button:focus-visible,summary:focus-visible{outline:2px solid #64d2ff;outline-off
         const cls = ['fret'];
         if (f === 0) cls.push('nut');
         if (s === 2 && inlays.has(f)) cls.push('inlay');
-        if ((s === 1 || s === 4) && (f === 12 || f === 24)) cls.push('inlay');
+        if ((s === 1 || s === 3) && (f === 12 || f === 24)) cls.push('inlay');
 
         let dotTxt = '';
         const hideHintsForQuiz = state.active && !state.paused && state.q && !state.q.done;
