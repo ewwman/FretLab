@@ -697,6 +697,8 @@ button:focus-visible,summary:focus-visible{outline:2px solid #64d2ff;outline-off
 .ex-group{display:grid;grid-template-columns:72px 1fr;gap:8px;align-items:start}
 .ex-group>span{color:var(--muted);font-size:12px;padding-top:7px}
 .ex-group .ref-chip{min-height:34px}
+#weakChips .ref-chip{min-height:34px}
+#weakChips .ref-chip:disabled{opacity:.4;cursor:default}
 .ex-start{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:5}
 .ex-start .btn{width:100%;min-height:48px;box-shadow:0 6px 20px rgba(0,0,0,.5)}
 #guidedPanel summary{cursor:pointer;font-weight:700;color:var(--accent-tint);font-size:13px}
@@ -916,6 +918,9 @@ body.in-round:is([data-mode=name],[data-mode=scales]) .stage-top .prompt-text{fo
       </div></details>
       <details class="ref-card" name="ex"><summary>Quick drills</summary>
         <div class="ex-sec" id="drillList"></div>
+      </details>
+      <details class="ref-card" name="ex" id="weakSec"><summary>Drill weak spots</summary>
+        <div class="ex-sec"><div>Only missed or slow items. 3 first-try answers in a row clears a miss.</div><div class="ref-chips" id="weakChips"></div></div>
       </details>
       <details class="ref-card" name="ex" id="timedSec"><summary>Play in time (mic)</summary>
         <label class="control">Key <select id="runKey"></select></label><label class="control">Scale <select id="runScale"></select></label><label class="control">Exercise <select id="runEx"></select></label><label class="control">Chords <select id="runProg"></select></label>
@@ -1276,6 +1281,7 @@ body.in-round:is([data-mode=name],[data-mode=scales]) .stage-top .prompt-text{fo
         bestStreak: raw.bestStreak || 0,
         minutes: raw.minutes || 0,
         weak: raw.weak || {},
+        drill: raw.drill || null,
         opts: raw.opts || {},
         days: raw.days || {},
         goal: Number(raw.goal) || 10,
@@ -1287,7 +1293,7 @@ body.in-round:is([data-mode=name],[data-mode=scales]) .stage-top .prompt-text{fo
         best: Number(raw.best) || 0
       };
     } catch {
-      return { attempts:0, hits:0, bestStreak:0, minutes:0, weak:{}, opts:{}, days:{}, goal:10, srs:{}, spd:{}, path:0, conf:{}, iv:{}, best:0 };
+      return { attempts:0, hits:0, bestStreak:0, minutes:0, weak:{}, drill:null, opts:{}, days:{}, goal:10, srs:{}, spd:{}, path:0, conf:{}, iv:{}, best:0 };
     }
   }
   const db = loadDB();
@@ -1307,7 +1313,6 @@ body.in-round:is([data-mode=name],[data-mode=scales]) .stage-top .prompt-text{fo
         soundOn: o.soundOn,
         autoNext: o.autoNext,
         sprint: o.sprint,
-        drillWeak: o.drillWeak,
         degreeMode: o.degreeMode,
         degreeRoot: o.degreeRoot,
         metroBpm: metro.bpm,
@@ -1360,7 +1365,6 @@ body.in-round:is([data-mode=name],[data-mode=scales]) .stage-top .prompt-text{fo
     micSens: Math.max(1, Math.min(10, Number(db.opts && db.opts.micSens) || 5)),
     autoNext: db.opts && db.opts.autoNext !== undefined ? Boolean(db.opts.autoNext) : true,
     sprint: Boolean(db.opts && db.opts.sprint),
-    drillWeak: Boolean(db.opts && db.opts.drillWeak),
     selectAll: false,
     earTrain: Boolean(db.opts && db.opts.earTrain),
     exactOctave: Boolean(db.opts && db.opts.exactOctave),
@@ -2141,6 +2145,72 @@ body.in-round:is([data-mode=name],[data-mode=scales]) .stage-top .prompt-text{fo
     return { kind:'note', tuningId: tidPart, s, pc };
   }
 
+  // Weak spots. db.drill: item -> first-try answers in a row since the last miss
+  const CLEAR_AFTER = 3;
+  const DRILL_TYPES = [['notes','Notes'],['name','Name it'],['chords','Chords'],['scales','Scales'],['intervals','Intervals']];
+  function drillKey(q, s = q.targetString) {
+    if (q.drillKey) return q.drillKey; // a drill question grades the item it came from
+    const t = q.type.split('-')[0];
+    if (t === 'chords') return `chords|${q.root}|${q.cname}`;
+    if (t === 'intervals') return `intervals|${q.sem}`;
+    if (t === 'scales') {
+      // by ear there is no tap task, so it comes back as "build the scale"
+      const task = q.type === 'scales-ear' ? 'build' : q.spots ? 'arp' : q.scaleTask;
+      return `scales|${task}|${q.root}|${q.sname}${task === 'degree' ? `|${q.degSem}` : ''}`;
+    }
+    return `${t}|${state.tuningId}|${s}:${q.targetPc}`;
+  }
+  function recordMiss(q, tapped) {
+    // select all has no single string: take the one tapped, or with the mic the first still to find
+    const s = q.type === 'notes-all'
+      ? tapped ?? Number(([...q.targetKeys].find(k => !q.foundKeys.has(k)) || `${q.targetString}:`).split(':')[0])
+      : q.targetString;
+    db.drill[drillKey(q, s)] = 0;
+    if (q.type.startsWith('chords')) recordWeak(0, q.root, true, `chord|${SHARPS[q.root]} ${q.cname}`);
+    else if (placed(q) || q.type === 'notes-all') recordWeak(s, q.targetPc, true);
+  }
+  function recordRight(q) {
+    const strings = q.type === 'notes-all' ? [...new Set([...q.foundKeys].map(k => Number(k.split(':')[0])))] : [q.targetString];
+    for (const k of new Set(strings.map(s => drillKey(q, s)))) {
+      if (k in db.drill && ++db.drill[k] >= CLEAR_AFTER) delete db.drill[k];
+    }
+    if (q.type.startsWith('chords')) recordWeak(0, q.root, false, `chord|${SHARPS[q.root]} ${q.cname}`);
+    else if (placed(q)) recordWeak(q.targetString, q.targetPc, false);
+    else if (q.type === 'notes-all') for (const s of strings) if (db.weak[`${state.tuningId}|${s}:${q.targetPc}`]) recordWeak(s, q.targetPc, false);
+  }
+  function parseDrillKey(key) {
+    const [type, a, b, c, d] = key.split('|');
+    if (type === 'notes' || type === 'name') {
+      const [s, pc] = b.split(':').map(Number);
+      for (let f = state.minFret; a === state.tuningId && f <= state.maxFret; f++) if (pcAt(s, f) === pc) return { key, type, s, pc };
+    } else if (type === 'chords') {
+      if (CHORDS[b]) return { key, type, root:Number(a), cname:b };
+    } else if (type === 'intervals') {
+      if (INTERVALS.some(x => x.sem === Number(a) && x.sem > 0)) return { key, type, sem:Number(a) };
+    } else if (type === 'scales') {
+      const arp = a === 'arp' ? (DRILLS.find(x => x[2].arp && x[2].arp[0] === c) || [])[2] : null;
+      if (a === 'arp' ? arp : SCALES[c]) return { key, type, task:a, root:Number(b), sname:c, deg:Number(d), arp:arp && arp.arp };
+    }
+    return null;
+  }
+  function weakItems(type) {
+    const keys = new Set(Object.keys(db.drill).filter(k => k.startsWith(`${type}|`)));
+    if (type === 'notes' || type === 'name') for (const x of slowSpots()) keys.add(`${type}|${state.tuningId}|${x.s}:${x.pc}`);
+    return [...keys].map(parseDrillKey).filter(Boolean);
+  }
+  // Holds back the last few items, so nothing repeats back to back unless it is the only one left
+  function pickWeak(items) {
+    const last = pathRun.last || [], answer = x => x.pc ?? x.key;
+    let pool = items.filter(x => !last.includes(x.key));
+    if (!pool.length) pool = items;
+    const other = pool.filter(x => answer(x) !== pathRun.answer);
+    if (other.length) pool = other;
+    const item = pool[Math.floor(Math.random() * pool.length)];
+    pathRun.last = [...last, item.key].slice(-Math.max(1, Math.min(3, items.length - 1)));
+    pathRun.answer = answer(item);
+    return item;
+  }
+
   // Drill Engine
   // re-roll anything asked in the last 4 questions; small pools at least avoid back-to-back
   const recent = {};
@@ -2172,7 +2242,7 @@ body.in-round:is([data-mode=name],[data-mode=scales]) .stage-top .prompt-text{fo
       return [];
     });
 
-    if (Math.random() < (state.drillWeak ? 0.6 : 0.4)) {
+    if (Math.random() < 0.4) {
       const due = [];
       for (const [k, v] of Object.entries(db.srs)) {
         const x = v.due <= Date.now() && parseWeakKey(k);
@@ -2180,30 +2250,8 @@ body.in-round:is([data-mode=name],[data-mode=scales]) .stage-top .prompt-text{fo
         for (let f = lo; f <= hi; f++) if (pcAt(x.s, f) === x.pc) { due.push({ s:x.s, pc:x.pc, f, due:v.due }); break; }
       }
       due.sort((a, b) => a.due - b.due);
-      if (!state.drillWeak && Math.random() < 0.5) due.unshift(...reachable(slowSpots()).slice(0, 3));
+      if (Math.random() < 0.5) due.unshift(...reachable(slowSpots()).slice(0, 3));
       if (due.length) return due[Math.floor(Math.random() * Math.min(3, due.length))];
-    }
-
-    if (state.drillWeak && Math.random() < 0.6) {
-      const weakCandidates = [];
-      for (const [k, v] of Object.entries(db.weak)) {
-        if (!v || v[1] <= 0) continue;
-        const parsed = parseWeakKey(k);
-        if (!parsed || parsed.kind !== 'note' || parsed.tuningId !== state.tuningId) continue;
-        if (!pool.includes(parsed.s)) continue;
-        if (allowedPcs && !allowedPcs.includes(parsed.pc)) continue;
-        const frets = [];
-        for (let f = lo; f <= hi; f++) { if (pcAt(parsed.s, f) === parsed.pc) frets.push(f); }
-        if (frets.length) weakCandidates.push({ s: parsed.s, pc: parsed.pc, frets, rate: v[1] / v[0] });
-      }
-      const slow = reachable(slowSpots()).slice(0, 4);
-      if (weakCandidates.length && (!slow.length || Math.random() < 0.7)) {
-        weakCandidates.sort((a, b) => b.rate - a.rate);
-        const picked = weakCandidates[Math.floor(Math.random() * Math.min(4, weakCandidates.length))];
-        const wf = picked.frets[Math.floor(Math.random() * picked.frets.length)];
-        return { s: picked.s, pc: picked.pc, f: wf };
-      }
-      if (slow.length) return slow[Math.floor(Math.random() * slow.length)];
     }
 
     const validSpots = [];
@@ -2310,7 +2358,7 @@ body.in-round:is([data-mode=name],[data-mode=scales]) .stage-top .prompt-text{fo
     renderBoard();
   }
 
-  function recordMistake(msg) {
+  function recordMistake(msg, tapped) {
     if (!state.q || state.q.done) return;
     state.q.mistakes = (state.q.mistakes || 0) + 1;
     state.roundAttempts += 1;
@@ -2318,11 +2366,7 @@ body.in-round:is([data-mode=name],[data-mode=scales]) .stage-top .prompt-text{fo
     today().a += 1;
     state.streak = 0;
     learnFrom(state.q, false);
-    if (state.q.type === 'chords' || state.q.type === 'chords-ear') {
-      recordWeak(0, state.q.root, true, `chord|${SHARPS[state.q.root]} ${state.q.cname}`);
-    } else if (placed(state.q)) {
-      recordWeak(state.q.targetString, state.q.targetPc, true);
-    }
+    if (state.q.mistakes === 1) recordMiss(state.q, tapped);
     saveDB();
     updateMetrics();
     if (state.q.type === 'chords' && state.q.mistakes >= 2) {
@@ -2390,11 +2434,7 @@ body.in-round:is([data-mode=name],[data-mode=scales]) .stage-top .prompt-text{fo
       const sorted = [...state.q.tappedNotes].sort((a, b) => b.s - a.s);
       sorted.forEach((n, idx) => audioTimers.push(setTimeout(() => playPluck(n.s, n.f, true), idx * 55)));
     }
-    if (state.q.type === 'chords' || state.q.type === 'chords-ear') {
-      recordWeak(0, state.q.root, !hit, `chord|${SHARPS[state.q.root]} ${state.q.cname}`);
-    } else if (placed(state.q)) {
-      recordWeak(state.q.targetString, state.q.targetPc, !hit);
-    }
+    if (!state.q.mistakes) (hit ? recordRight : recordMiss)(state.q);
     learnFrom(state.q, hit);
     trackModes(state.q, hit);
     saveDB();
@@ -2405,7 +2445,7 @@ body.in-round:is([data-mode=name],[data-mode=scales]) .stage-top .prompt-text{fo
   }
 
   let upcoming = null;
-  const chordKey = () => JSON.stringify([state.tuningId, state.minFret, state.maxFret, state.posRange, state.chordVoicings, state.chordQualities, state.chordInvs, state.chordDiatonic, state.drillRoots, state.drillWeak, state.earTrain]);
+  const chordKey = () => JSON.stringify([state.tuningId, state.minFret, state.maxFret, state.posRange, state.chordVoicings, state.chordQualities, state.chordInvs, state.chordDiatonic, state.drillRoots, state.earTrain]);
   function pickChord(tries = 0) {
       const voicing = state.chordVoicings[Math.floor(Math.random() * state.chordVoicings.length)] || 'All';
       const cBounds = chordBoundsFor(voicing);
@@ -2428,28 +2468,6 @@ body.in-round:is([data-mode=name],[data-mode=scales]) .stage-top .prompt-text{fo
         root = (keyPc + entry.sem) % 12;
         cname = entry.quality;
         diatonicTag = `${entry.deg} in ${nameOf(keyPc)}`;
-      } else if (state.drillWeak) {
-        const allowRandomRoot = state.drillRoots.includes('random') || !state.drillRoots.length;
-        const allowedRoots = allowRandomRoot ? null : state.drillRoots.map(Number);
-        const weakChords = [];
-        for (const [wk, wv] of Object.entries(db.weak)) {
-          if (!wv || wv[1] <= 0 || !wk.startsWith('chord|')) continue;
-          const body = wk.slice(6);
-          const sp = body.indexOf(' ');
-          if (sp < 1) continue;
-          const rStr = body.slice(0, sp);
-          const cStr = body.slice(sp + 1);
-          const rPc = SHARPS.indexOf(rStr) >= 0 ? SHARPS.indexOf(rStr) : FLATS.indexOf(rStr);
-          if (rPc < 0 || !finalPool.includes(cStr)) continue;
-          if (allowedRoots && !allowedRoots.includes(rPc)) continue;
-          weakChords.push({ root: rPc, cname: cStr, rate: wv[1] / wv[0] });
-        }
-        if (weakChords.length && Math.random() < 0.4) {
-          weakChords.sort((a, b) => b.rate - a.rate);
-          const pickedWeak = weakChords[Math.floor(Math.random() * Math.min(4, weakChords.length))];
-          root = pickedWeak.root;
-          cname = pickedWeak.cname;
-        }
       }
       const ivs = CHORDS[cname];
       const pcs = new Set(ivs.map(i => (root + i) % 12));
@@ -2494,6 +2512,16 @@ body.in-round:is([data-mode=name],[data-mode=scales]) .stage-top .prompt-text{fo
       if (!state.active) return; // that was question 10
     }
     if (state.paused) { pendingQ = true; return; }
+    let item = null;
+    if (pathRun && pathRun.drill) {
+      const items = weakItems(pathRun.drill);
+      if (!items.length) { pathRun.cleared = state.tuningId === pathRun.tuning; endRound(); return; }
+      item = pickWeak(items);
+      // the item decides the question; ending the round puts your own settings back
+      Object.assign(state, { stringFilters:['all'], posRange:'all' });
+      if (item.type === 'chords') Object.assign(state, { chordQualities:[item.cname], drillRoots:[String(item.root)] });
+      if (item.type === 'scales') Object.assign(state, { scaleTask:item.task === 'arp' ? 'order' : item.task, scaleFilters:[item.sname], arp:item.arp || null, drillRoots:[String(item.root)] });
+    }
     lastTick = performance.now();
     clearAutoTimers();
     clearAudioTimers();
@@ -2506,7 +2534,13 @@ body.in-round:is([data-mode=name],[data-mode=scales]) .stage-top .prompt-text{fo
     document.body.dataset.mode = state.mode;
     const strings = activeStrings();
     const [lo, hi] = activeFretBounds();
-    const { s, pc, f: pickedF } = fresh('notes', pickTargetPcAndString, x => x.pc);
+    let spot;
+    if (item && item.pc !== undefined) {
+      const frets = [];
+      for (let f = lo; f <= hi; f++) if (pcAt(item.s, f) === item.pc) frets.push(f);
+      spot = { s:item.s, pc:item.pc, f:frets[Math.floor(Math.random() * frets.length)] };
+    } else spot = fresh('notes', pickTargetPcAndString, x => x.pc);
+    const { s, pc, f: pickedF } = spot;
     const hiddenPrompt = `<span class="prompt-note-pill">&#127911; ?</span>`;
 
     if (state.mode === 'notes') {
@@ -2558,7 +2592,7 @@ body.in-round:is([data-mode=name],[data-mode=scales]) .stage-top .prompt-text{fo
         : nameSpots.length
         ? nameSpots[Math.floor(Math.random() * nameSpots.length)]
         : { st: s, ff: lo, pcCandidate: pcAt(s, lo) };
-      const pickedName = fresh('name', pickName, x => x.pcCandidate);
+      const pickedName = item ? { st:s, ff:pickedF, pcCandidate:pc } : fresh('name', pickName, x => x.pcCandidate);
       const f = pickedName.ff;
       const npc = pickedName.pcCandidate;
       const ns = pickedName.st;
@@ -2578,8 +2612,8 @@ body.in-round:is([data-mode=name],[data-mode=scales]) .stage-top .prompt-text{fo
       $('noteChoices').classList.add('on');
     } else if (state.mode === 'chords') {
       const key = chordKey();
-      const plan = upcoming && upcoming.key === key ? upcoming : fresh('chords', pickChord, p => `${p.root}|${p.cname}`);
-      upcoming = state.earTrain ? null : { ...fresh('chords', pickChord, p => `${p.root}|${p.cname}`), key };
+      const plan = item ? pickChord() : upcoming && upcoming.key === key ? upcoming : fresh('chords', pickChord, p => `${p.root}|${p.cname}`);
+      upcoming = item || state.earTrain ? null : { ...fresh('chords', pickChord, p => `${p.root}|${p.cname}`), key };
       const { voicing, cBounds, finalPool, cname, root, diatonicTag, ivs, pcs, invId, bassIdx, bassPc, invLabel, anyInv } = plan;
       const bassTag = anyInv ? '' : bassIdx ? `${ordinal(bassIdx)} inversion (${nameOf(bassPc)})` : `Root position (${nameOf(bassPc)})`;
       const keyTag = diatonicTag;
@@ -2608,7 +2642,7 @@ body.in-round:is([data-mode=name],[data-mode=scales]) .stage-top .prompt-text{fo
         ? Object.keys(SCALES)
         : state.scaleFilters.filter(sc => SCALES[sc]);
       const finalPool = pool.length ? pool : ['Major (Ionian)'];
-      const [sname, root] = fresh('scales', () => [finalPool[Math.floor(Math.random() * finalPool.length)], pickRoot()], x => x.join('|'));
+      const [sname, root] = item ? [item.arp ? 'Major (Ionian)' : item.sname, item.root] : fresh('scales', () => [finalPool[Math.floor(Math.random() * finalPool.length)], pickRoot()], x => x.join('|'));
       const ivs = SCALES[sname];
       const modeInfo = MODES_INFO.find(m => sname.includes(m.name));
       const rootAnchorKeys = new Set();
@@ -2655,7 +2689,7 @@ body.in-round:is([data-mode=name],[data-mode=scales]) .stage-top .prompt-text{fo
         $('promptText').textContent = `Build ${nameOf(root)} ${sname}`;
         $('promptSub').textContent = `Tap all ${scalePcs.size} unique scale notes (${ivs.map(i => DEGREE_LABELS[i % 12]).join(' · ')}).`;
       } else {
-        const degIdx = fresh('degree', () => 1 + Math.floor(Math.random() * (ivs.length - 1)), x => x);
+        const degIdx = item ? ivs.indexOf(item.deg) : fresh('degree', () => 1 + Math.floor(Math.random() * (ivs.length - 1)), x => x);
         const degSem = ivs[degIdx];
         const targetPc = (root + degSem) % 12;
         const degLbl = DEGREE_LABELS[degSem % 12];
@@ -2678,7 +2712,7 @@ body.in-round:is([data-mode=name],[data-mode=scales]) .stage-top .prompt-text{fo
         ? 'Any'
         : state.intervalStringMode;
       const usableSems = fittingSems.length ? fittingSems : sems;
-      const [sem, root] = fresh('intervals', () => [weighted(usableSems, x => 1 + (db.iv[x] || 0)), pickRoot()], x => x[0]);
+      const [sem, root] = item ? [item.sem, pickRoot()] : fresh('intervals', () => [weighted(usableSems, x => 1 + (db.iv[x] || 0)), pickRoot()], x => x[0]);
       const iv = INTERVALS.find(x => x.sem === sem) || INTERVALS[7];
       const dir = state.intervalDir === 'Both'
         ? (Math.random() < 0.5 ? 'Ascending' : 'Descending')
@@ -2739,6 +2773,7 @@ body.in-round:is([data-mode=name],[data-mode=scales]) .stage-top .prompt-text{fo
     $('replayBtn').innerHTML = `&#128266; ${replayLabels[state.mode] || 'Replay note (R)'}`;
     $('replayBtn').classList.add('show');
     $('hintBtn').classList.add('show');
+    if (item) state.q.drillKey = item.key;
     renderBoard();
     const nx = state.q.type === 'chords' && upcoming && !(pathRun && pathRun.n >= 9) ? upcoming : null;
     $('nextChord').textContent = nx ? `next: ${nameOf(nx.root)} ${nx.cname}${nx.anyInv || !nx.bassIdx ? '' : ' / ' + nameOf(nx.bassPc)}` : '';
@@ -3108,7 +3143,7 @@ body.in-round:is([data-mode=name],[data-mode=scales]) .stage-top .prompt-text{fo
         q.wrongKeys.add(k);
         recordMistake(pc === q.targetPc ? 'Wrong octave — try again!' : q.earHidden
           ? `That's ${nameOf(pc)} — try again! (${q.foundKeys.size}/${q.targetKeys.size} found)`
-          : `That's ${nameOf(pc)} — keep finding ${nameOf(q.targetPc)}!`);
+          : `That's ${nameOf(pc)} — keep finding ${nameOf(q.targetPc)}!`, s);
       }
     } else if (q.type === 'notes-one') {
       const exactOk = !(state.earTrain && state.exactOctave) || midiAt(s, f) === q.targetMidi;
@@ -3639,7 +3674,7 @@ body.in-round:is([data-mode=name],[data-mode=scales]) .stage-top .prompt-text{fo
     if (path) goGuided();
     if ((path && path.i !== undefined) || !tries) return;
     if (sprintDone && score > db.best) { db.best = score; saveDB(); }
-    showInfo(sprintDone ? 'Sprint complete' : 'Round summary',
+    showInfo(sprintDone ? 'Sprint complete' : path && path.cleared ? 'Weak spots cleared' : 'Round summary',
       `<div><b>${score}</b> points · <b>${Math.round(hits / tries * 100)}%</b> accuracy</div>` +
       (sprintDone ? `<div>Best sprint: <b>${db.best}</b></div>` : '') +
       (slow.length ? `<div>Slowest:</div>${slow.map(x => `<div>${x.label} · ${(x.ms / 1000).toFixed(1)}s</div>`).join('')}` : ''));
@@ -3652,11 +3687,10 @@ body.in-round:is([data-mode=name],[data-mode=scales]) .stage-top .prompt-text{fo
   let pathRun = null;
   let pick = null; // chosen level or drill, waiting for Start
   const goGuided = () => document.querySelector('#modeTabs [data-mode=guided]').click();
-  const BASE = { arp:null, selectAll:false, earTrain:false, sprint:false, drillWeak:false, stringFilters:['all'], posRange:'all' };
+  const BASE = { arp:null, selectAll:false, earTrain:false, sprint:false, stringFilters:['all'], posRange:'all' };
   const chords = (q, extra) => ({ chordQualities:q, chordVoicings:['All'], chordInvs:['any'], chordDiatonic:false, ...extra });
   const DRILLS = [
     ['60s note sprint','notes',{ sprint:true, noteFilters:['All'] }],
-    ['Weak spots','notes',{ drillWeak:true, noteFilters:['All'] }],
     ['Octave hunt','notes',{ selectAll:true, noteFilters:['All'] }],
     ['Sharps and flats','notes',{ noteFilters:['1','3','6','8','10'] }],
     ['Notes by ear','notes',{ earTrain:true, noteFilters:['All'] }],
@@ -3684,6 +3718,30 @@ body.in-round:is([data-mode=name],[data-mode=scales]) .stage-top .prompt-text{fo
     Object.assign(state, all);
     syncToggles(); startSession();
   }
+  // A drill runs on default filters; yours come back when the round ends
+  const DRILL_SET = { noteFilters:['All'], nameAccidentals:'all', exactOctave:false, showRoot:true, drillRoots:['random'],
+    chordQualities:['Major'], chordVoicings:['All'], chordInvs:['any'], chordDiatonic:false, scaleFilters:['Major (Ionian)'],
+    scaleTask:'degree', intervalGroups:['All'], intervalDir:'Both', intervalStringMode:'Any' };
+  function startDrill(type) {
+    if (!weakItems(type).length) return;
+    startPreset(type, DRILL_SET, { drill:type, tuning:state.tuningId }, `Weak spots: ${DRILL_TYPES.find(t => t[0] === type)[1]}`);
+  }
+  function openDrill() {
+    $('statsOverlay').classList.remove('open');
+    if ($('settingsDrawer').open) $('settingsDrawer').querySelector('summary').click();
+    if (state.active) endSession();
+    goGuided();
+    const first = DRILL_TYPES.find(([t]) => weakItems(t).length);
+    if (first) pick = { w:first[0] };
+    $('weakSec').open = true;
+    renderGuided();
+    $('weakSec').scrollIntoView({ block:'nearest' });
+  }
+  $('weakSec').ontoggle = () => {
+    const first = DRILL_TYPES.find(([t]) => weakItems(t).length);
+    if ($('weakSec').open && first && !(pick && pick.w)) pick = { w:first[0] };
+    renderGuided();
+  };
   const EXERCISES = {
     'Up and down': sc => [...sc, 12, ...[...sc].reverse()],
     'In 3rds': sc => { const x = [...sc, 12, sc[1] + 12]; return [...sc.flatMap((v, i) => [v, x[i + 2]]), 12]; },
@@ -3779,6 +3837,8 @@ body.in-round:is([data-mode=name],[data-mode=scales]) .stage-top .prompt-text{fo
     $('runInfo').textContent = 'Wear headphones for play along.';
   }
   function renderGuided() {
+    const can = DRILL_TYPES.filter(([t]) => weakItems(t).length).map(([t]) => t);
+    if (pick && pick.w && !can.includes(pick.w)) pick = null;
     if (!pick || (pick.i !== undefined && pick.i > db.path)) pick = { i: Math.min(db.path, PATH.length - 1) };
     const chip = (on, attrs, label) => `<button type="button" class="ref-chip ${on ? 'on' : ''}" aria-pressed="${on}" ${attrs}>${label}</button>`;
     $('pathList').innerHTML = PATH.map((l, i) => chip(pick.i === i, `data-l="${i}" ${i > db.path ? 'disabled' : ''}`,
@@ -3790,9 +3850,16 @@ body.in-round:is([data-mode=name],[data-mode=scales]) .stage-top .prompt-text{fo
     $('drillList').innerHTML = [['notes','Notes'],['name','Naming'],['chords','Chords'],['scales','Scales'],['arp','Arpeggios'],['intervals','Intervals']].map(([mode, title]) =>
       `<div class="ex-group"><span>${title}</span><div class="ref-chips">${DRILLS.map((d, i) => (d[2].arp ? 'arp' : d[1]) === mode ? chip(pick.d === i, `data-d="${i}"`, d[0]) : '').join('')}</div></div>`).join('');
     $('drillList').querySelectorAll('button').forEach(b => b.onclick = () => { pick = { d: Number(b.dataset.d) }; renderGuided(); });
-    $('exStartBtn').textContent = pick.d === undefined ? `Start level ${pick.i + 1}: ${PATH[pick.i][0]}` : `Start ${DRILLS[pick.d][0]}`;
+    $('weakChips').innerHTML = DRILL_TYPES.map(([t, label]) => chip(pick.w === t, `data-w="${t}" ${can.includes(t) ? '' : 'disabled'}`, label)).join('');
+    $('weakChips').querySelectorAll('button').forEach(b => b.onclick = () => { pick = { w:b.dataset.w }; renderGuided(); });
+    const none = $('weakSec').open && !can.length;
+    $('exStartBtn').disabled = none;
+    $('exStartBtn').textContent = none ? 'Nothing weak to drill yet'
+      : pick.w ? `Start drill: ${DRILL_TYPES.find(t => t[0] === pick.w)[1]}`
+      : pick.d === undefined ? `Start level ${pick.i + 1}: ${PATH[pick.i][0]}` : `Start ${DRILLS[pick.d][0]}`;
   }
   $('exStartBtn').onclick = () => {
+    if (pick.w) return startDrill(pick.w);
     if (pick.d === undefined) return startPath(pick.i);
     const [name, mode, set] = DRILLS[pick.d];
     startPreset(mode, set, {}, name);
@@ -3928,7 +3995,6 @@ body.in-round:is([data-mode=name],[data-mode=scales]) .stage-top .prompt-text{fo
     $('autoNextBtn').textContent = `Auto-next 2s: ${state.autoNext ? 'ON' : 'OFF'}`;
 
     $('sprintBtn').classList.toggle('on', state.sprint);
-    $('weakDrillBtn').classList.toggle('on', state.drillWeak);
     $('leftyBtn').classList.toggle('on', state.lefty);
     $('showNotesBtn').classList.toggle('on', state.showNotes);
     $('flatsBtn').classList.toggle('on', state.useFlats);
@@ -4313,7 +4379,7 @@ body.in-round:is([data-mode=name],[data-mode=scales]) .stage-top .prompt-text{fo
   showVoice();
   setView(view);
   $('sprintBtn').onclick = () => { state.sprint = !state.sprint; saveDB(); syncToggles(); };
-  $('weakDrillBtn').onclick = () => { state.drillWeak = !state.drillWeak; saveDB(); syncToggles(); };
+  $('weakDrillBtn').onclick = openDrill;
   $('selectAll').onchange = e => {
     state.selectAll = e.target.checked;
     syncToggles();
@@ -4394,12 +4460,7 @@ body.in-round:is([data-mode=name],[data-mode=scales]) .stage-top .prompt-text{fo
   $('openStats').onclick = () => { renderStats(); $('statsOverlay').classList.add('open'); };
   $('closeStats').onclick = () => $('statsOverlay').classList.remove('open');
   $('statsOverlay').onclick = e => { if (e.target === $('statsOverlay')) $('statsOverlay').classList.remove('open'); };
-  $('statsDrillBtn').onclick = () => {
-    $('statsOverlay').classList.remove('open');
-    if (state.active) endSession();
-    if (!['notes','chords'].includes(state.mode)) document.querySelector('#modeTabs [data-mode=notes]').click();
-    state.drillWeak = true; saveDB(); syncToggles(); startSession();
-  };
+  $('statsDrillBtn').onclick = openDrill;
   let resetTimer = null;
   const disarmReset = () => { clearTimeout(resetTimer); resetTimer = null; $('resetStatsBtn').textContent = 'Reset Stats'; };
   $('resetStatsBtn').onclick = () => {
@@ -4409,7 +4470,7 @@ body.in-round:is([data-mode=name],[data-mode=scales]) .stage-top .prompt-text{fo
       return;
     }
     disarmReset();
-    db.attempts = 0; db.hits = 0; db.bestStreak = 0; db.minutes = 0; db.weak = {}; db.days = {}; db.srs = {}; db.spd = {}; db.path = 0; db.conf = {}; db.iv = {}; db.best = 0; showGoal();
+    db.attempts = 0; db.hits = 0; db.bestStreak = 0; db.minutes = 0; db.weak = {}; db.drill = {}; db.days = {}; db.srs = {}; db.spd = {}; db.path = 0; db.conf = {}; db.iv = {}; db.best = 0; showGoal();
     saveDB(); renderStats();
     if (state.mode === 'guided') renderGuided();
   };
@@ -4467,6 +4528,24 @@ body.in-round:is([data-mode=name],[data-mode=scales]) .stage-top .prompt-text{fo
     const a = db.weak[nk] || [0, 0], b = db.weak[k];
     db.weak[nk] = [a[0] + b[0], a[1] + b[1]];
     delete db.weak[k];
+  }
+
+  // First run with drill tracking: bring over the misses already saved
+  if (!db.drill) {
+    db.drill = {};
+    for (const [k, v] of Object.entries(db.weak)) {
+      const x = v[1] > 0 && parseWeakKey(k);
+      if (!x) continue;
+      if (x.kind === 'chord') {
+        const sp = x.label.indexOf(' '), root = SHARPS.indexOf(x.label.slice(0, sp));
+        if (root >= 0) db.drill[`chords|${root}|${x.label.slice(sp + 1)}`] = 0;
+      } else {
+        const id = `${x.tuningId}|${x.s}:${x.pc}`, streak = db.srs[id]?.box || 0;
+        if (streak < CLEAR_AFTER) db.drill[`notes|${id}`] = streak;
+      }
+    }
+    for (const [k, n] of Object.entries(db.conf)) if (n > 0) db.drill[`name|${k}`] = 0;
+    for (const [k, n] of Object.entries(db.iv)) if (n > 0) db.drill[`intervals|${k}`] = 0;
   }
 
   $('micSens').value = state.micSens;
@@ -4625,9 +4704,9 @@ body.in-round:is([data-mode=name],[data-mode=scales]) .stage-top .prompt-text{fo
   const GUIDE = [
     ['Start here', ['Tap any fret to hear it.', 'Pick a mode, then press Start. Pause, Next and End control the round.', 'Options brings back the choices hidden during a round.', 'End shows your score and accuracy.']],
     ['Modes', ['Notes: find the asked note on the neck.', 'Name it: name the highlighted note.', 'Chords, Scales, Intervals: build them on the neck.', 'Swipe the mode bar to see more. Hold the selected mode and slide to switch.']],
-    ['Exercises', ['Note path: get 8 of 10 first try to unlock the next level.', 'Quick drills: pick one, then press Start.', 'Play in time: scale exercises and play-along with the mic. Use headphones for play-along.']],
+    ['Exercises', ['Note path: get 8 of 10 first try to unlock the next level.', 'Quick drills: pick one, then press Start.', 'Drill weak spots: only what you missed or answer slowly. 3 first-try answers in a row clears a miss.', 'Play in time: scale exercises and play-along with the mic. Use headphones for play-along.']],
     ['Mic and tuner', ['Turn on Mic to answer with your guitar, one note at a time. For chords, pick each note.', 'Mic sensitivity is in Settings. Raise it if soft notes are missed.', 'Tuner follows your chosen tuning and pauses the round.']],
-    ['Settings and metronome', ['Change tuning, fret range, left-handed view, flats and note names.', 'Turn on auto-next, the 60s sprint or the weak-spot drill.', 'Set note and metronome volume separately.', 'Metronome: tempo, tap tempo, time signature and paced questions.']],
+    ['Settings and metronome', ['Change tuning, fret range, left-handed view, flats and note names.', 'Turn on auto-next or the 60s sprint. Drill weak spots opens the drill in Exercises.', 'Set note and metronome volume separately.', 'Metronome: tempo, tap tempo, time signature and paced questions.']],
     ['Below the neck', ['Mark lets you pin notes on the neck.', 'Strum plays your marked notes, and Clear removes them.']],
     ['Reference and stats', ['Reference has shapes, chords, theory, intervals and the circle of 5ths.', 'Stats shows your last 7 days, weak spots and the heatmap. Show speed reveals slow notes.', 'Set your daily goal in Stats. Progress is saved in this browser.']],
     ['Keyboard shortcuts', ['Enter start or next, P pause, R replay, H hint.', 'M metronome, K mark, S strum down, U strum up.']]
