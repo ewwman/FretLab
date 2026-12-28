@@ -1088,8 +1088,12 @@ body.in-round:is([data-mode=name],[data-mode=scales]) .stage-top .prompt-text{fo
       <div class="hm-wrap" id="heatmapWrap"></div>
     </div>
     <div class="ref-card">
-      <b>Top Weak Spots</b>
+      <b>Often missed</b>
       <div class="weak-list" id="weakList"></div>
+    </div>
+    <div class="ref-card">
+      <b>Slowest</b>
+      <div class="weak-list" id="slowList"></div>
     </div>
     <div class="row-wrap" style="justify-content:flex-end">
       <button type="button" class="btn primary" id="statsDrillBtn">Drill weak spots</button>
@@ -1558,8 +1562,9 @@ body.in-round:is([data-mode=name],[data-mode=scales]) .stage-top .prompt-text{fo
 
   let audioTimers = [];
   let micMuteUntil = 0;
+  let voiceUntil = 0, utter = null, sayTimer = null;
   function clearAudioTimers() {
-    if (window.speechSynthesis) speechSynthesis.cancel();
+    hush();
     audioTimers.forEach(t => clearTimeout(t));
     audioTimers = [];
   }
@@ -2161,6 +2166,12 @@ body.in-round:is([data-mode=name],[data-mode=scales]) .stage-top .prompt-text{fo
       ? state.noteFilters.map(Number).filter(n => n >= 0 && n <= 11)
       : null;
 
+    const reachable = list => list.flatMap(x => {
+      if (!pool.includes(x.s) || (allowedPcs && !allowedPcs.includes(x.pc))) return [];
+      for (let f = lo; f <= hi; f++) if (pcAt(x.s, f) === x.pc) return [{ s:x.s, pc:x.pc, f }];
+      return [];
+    });
+
     if (Math.random() < (state.drillWeak ? 0.6 : 0.4)) {
       const due = [];
       for (const [k, v] of Object.entries(db.srs)) {
@@ -2169,13 +2180,7 @@ body.in-round:is([data-mode=name],[data-mode=scales]) .stage-top .prompt-text{fo
         for (let f = lo; f <= hi; f++) if (pcAt(x.s, f) === x.pc) { due.push({ s:x.s, pc:x.pc, f, due:v.due }); break; }
       }
       due.sort((a, b) => a.due - b.due);
-      if (Math.random() < 0.5) {
-        for (const [k, v] of Object.entries(db.spd)) {
-          const x = v[0] / v[1] > 3500 && parseWeakKey(k);
-          if (!x || x.tuningId !== state.tuningId || !pool.includes(x.s) || (allowedPcs && !allowedPcs.includes(x.pc))) continue;
-          for (let f = lo; f <= hi; f++) if (pcAt(x.s, f) === x.pc) { due.unshift({ s:x.s, pc:x.pc, f }); break; }
-        }
-      }
+      if (!state.drillWeak && Math.random() < 0.5) due.unshift(...reachable(slowSpots()).slice(0, 3));
       if (due.length) return due[Math.floor(Math.random() * Math.min(3, due.length))];
     }
 
@@ -2191,12 +2196,14 @@ body.in-round:is([data-mode=name],[data-mode=scales]) .stage-top .prompt-text{fo
         for (let f = lo; f <= hi; f++) { if (pcAt(parsed.s, f) === parsed.pc) frets.push(f); }
         if (frets.length) weakCandidates.push({ s: parsed.s, pc: parsed.pc, frets, rate: v[1] / v[0] });
       }
-      if (weakCandidates.length) {
+      const slow = reachable(slowSpots()).slice(0, 4);
+      if (weakCandidates.length && (!slow.length || Math.random() < 0.7)) {
         weakCandidates.sort((a, b) => b.rate - a.rate);
         const picked = weakCandidates[Math.floor(Math.random() * Math.min(4, weakCandidates.length))];
         const wf = picked.frets[Math.floor(Math.random() * picked.frets.length)];
         return { s: picked.s, pc: picked.pc, f: wf };
       }
+      if (slow.length) return slow[Math.floor(Math.random() * slow.length)];
     }
 
     const validSpots = [];
@@ -2258,6 +2265,7 @@ body.in-round:is([data-mode=name],[data-mode=scales]) .stage-top .prompt-text{fo
     if (!state.active) return;
     tickTimer();
     state.paused = !state.paused;
+    if (state.paused) hush();
     $('pauseBtn').textContent = state.paused ? 'Resume' : 'Pause';
     syncRound();
     settle();
@@ -2543,7 +2551,8 @@ body.in-round:is([data-mode=name],[data-mode=scales]) .stage-top .prompt-text{fo
           }
         }
       }
-      const mixed = nameSpots.filter(x => db.conf[`${state.tuningId}|${x.st}:${x.pcCandidate}`] > 0);
+      const slow = new Set(slowSpots().slice(0, 6).map(x => `${x.s}:${x.pc}`));
+      const mixed = nameSpots.filter(x => db.conf[`${state.tuningId}|${x.st}:${x.pcCandidate}`] > 0 || slow.has(`${x.st}:${x.pcCandidate}`));
       const pickName = () => mixed.length && Math.random() < 0.4
         ? mixed[Math.floor(Math.random() * mixed.length)]
         : nameSpots.length
@@ -2733,8 +2742,7 @@ body.in-round:is([data-mode=name],[data-mode=scales]) .stage-top .prompt-text{fo
     renderBoard();
     const nx = state.q.type === 'chords' && upcoming && !(pathRun && pathRun.n >= 9) ? upcoming : null;
     $('nextChord').textContent = nx ? `next: ${nameOf(nx.root)} ${nx.cname}${nx.anyInv || !nx.bassIdx ? '' : ' / ' + nameOf(nx.bassPc)}` : '';
-    playQuestionAudio(state.q);
-    if (state.q.type === 'chords') speak(`${nameOf(state.q.root)} ${state.q.cname}`);
+    if (!sayQuestion(state.q)) playQuestionAudio(state.q); // sound and voice would talk over each other
     autoScroll();
   }
 
@@ -3233,6 +3241,7 @@ body.in-round:is([data-mode=name],[data-mode=scales]) .stage-top .prompt-text{fo
     board.querySelectorAll('.fret').forEach(btn => {
       btn.onclick = () => tap(Number(btn.dataset.s), Number(btn.dataset.f));
     });
+    requestAnimationFrame(autoScroll);
   }
 
   const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch { return null; } };
@@ -3254,6 +3263,18 @@ body.in-round:is([data-mode=name],[data-mode=scales]) .stage-top .prompt-text{fo
   // uses only the allowed fret range, never the answer
   function autoScroll() {
     if (view !== 'auto' || !state.active || !state.q) return;
+    // newest found note, else the asked, lit or root spot
+    const found = state.q.foundKeys ? [...state.q.foundKeys].pop() : null;
+    const [fs, ff] = found ? found.split(':') : [];
+    const board = $('board');
+    const spot = (found && board.querySelector(`.fret[data-s="${fs}"][data-f="${ff}"]`))
+      || board.querySelector('.fret.selected, .fret.answer, .fret.root-anchor');
+    if (spot) {
+      const wrap = document.querySelector('.board-wrap'), v = wrap.getBoundingClientRect(), t = spot.getBoundingClientRect(), edge = t.width;
+      if (Number(spot.dataset.f) === 0) scrollToNut();
+      else if (t.left < v.left + edge || t.right > v.right - edge) wrap.scrollBy({ left: (t.left + t.right - v.left - v.right) / 2, behavior: 'smooth' });
+      return;
+    }
     const b = state.q.cBounds, [lo, hi] = b ? [b.lo, b.hi] : activeFretBounds();
     const w = document.querySelector('.board-wrap'), box = f => w.querySelector(`.fret[data-f="${f}"]`).getBoundingClientRect();
     const a = box(Math.max(1, lo)), z = box(Math.max(1, hi)), r = w.getBoundingClientRect(), nut = a.width;
@@ -3262,14 +3283,48 @@ body.in-round:is([data-mode=name],[data-mode=scales]) .stage-top .prompt-text{fo
       : state.lefty ? a.right - (r.right - nut) : a.left - (r.left + nut);
     w.scrollBy({ left: delta, behavior: 'smooth' });
   }
-  let voiceOn = store('fretlab-voice') === '1', voiceUntil = 0, utter = null;
-  const showVoice = () => { $('voiceBtn').classList.toggle('on', voiceOn); $('voiceBtn').textContent = `Voice callout: ${voiceOn ? 'ON' : 'OFF'}`; };
+  let voiceOn = store('fretlab-voice') === '1', voiceUnlocked = false;
+  const showVoice = () => {
+    const ok = !!window.speechSynthesis;
+    $('voiceBtn').disabled = !ok;
+    $('voiceBtn').classList.toggle('on', ok && voiceOn);
+    $('voiceBtn').textContent = ok ? `Voice callout: ${voiceOn ? 'ON' : 'OFF'}` : 'Voice callout: not supported here';
+  };
+  const SPOKEN = [[/[#♯]/g,' sharp'],[/\b([A-G])[b♭]/g,'$1 flat'],[/[b♭](?=\d)/g,' flat '],[/maj7/gi,'major seven'],[/\bm7/g,'minor seven'],
+    [/\bMaj\b/g,'major'],[/\bMin\b/g,'minor'],[/\bDom\b/g,'dominant'],[/\bdim\b/gi,'diminished'],[/\baug\b/gi,'augmented'],[/\(Power\)/g,'power chord'],[/·/g,',']];
+  function hush() {
+    clearTimeout(sayTimer);
+    utter = null;
+    if (window.speechSynthesis) speechSynthesis.cancel();
+    voiceUntil = Math.min(voiceUntil, performance.now() + 400);
+  }
   function speak(text) {
     if (!voiceOn || !window.speechSynthesis) return;
-    const u = utter = new SpeechSynthesisUtterance(text.replace(/[#♯]/g, ' sharp').replace(/^([A-G])[b♭]/, '$1 flat'));
-    voiceUntil = performance.now() + 4000; // mic stays deaf while the app talks
-    u.onend = u.onerror = () => { if (u === utter) voiceUntil = performance.now() + 400; };
-    speechSynthesis.speak(u);
+    hush();
+    const words = SPOKEN.reduce((t, [from, to]) => t.replace(from, to), text);
+    voiceUntil = performance.now() + Math.min(6000, 1200 + words.length * 90); // mic stays deaf while the app talks
+    // browsers drop speech queued straight after cancel()
+    sayTimer = setTimeout(() => {
+      const u = utter = new SpeechSynthesisUtterance(words);
+      u.lang = 'en-US';
+      u.onend = u.onerror = () => { if (u === utter) voiceUntil = performance.now() + 400; };
+      speechSynthesis.resume();
+      speechSynthesis.speak(u);
+    }, 80);
+  }
+  // iOS only speaks after speech has been started by a tap
+  document.addEventListener('click', () => {
+    if (voiceUnlocked || !voiceOn || !window.speechSynthesis) return;
+    voiceUnlocked = true;
+    speechSynthesis.speak(new SpeechSynthesisUtterance(' '));
+  }, true);
+  // Says only what is already on screen; ear questions stay silent
+  function sayQuestion(q) {
+    const ear = /-ear$/.test(q.type) || (q.type.startsWith('notes') && state.earTrain);
+    if (!voiceOn || !window.speechSynthesis || ear) return false;
+    const string = q.type === 'notes-one' ? `, ${curTuning().names[q.targetString]} string` : '';
+    speak($('promptText').textContent + string);
+    return true;
   }
 
   function scrollToNut() {
@@ -3773,6 +3828,14 @@ body.in-round:is([data-mode=name],[data-mode=scales]) .stage-top .prompt-text{fo
   }
 
   let hmSpeed = false;
+  // Slow means well above your own average, over at least 3 first-try answers
+  function slowSpots() {
+    const all = Object.entries(db.spd).map(([k, [total, n]]) => ({ ...parseWeakKey(k), total, n })).filter(x => x.tuningId === state.tuningId);
+    const mean = all.reduce((a, x) => a + x.total, 0) / (all.reduce((a, x) => a + x.n, 0) || 1);
+    const limit = Math.max(2000, mean * 1.3);
+    return all.map(x => ({ ...x, avg:x.total / x.n })).filter(x => x.n >= 3 && x.avg > limit).sort((a, b) => b.avg - a.avg);
+  }
+
   function renderStats() {
     renderWeek();
     const acc = db.attempts ? Math.round((db.hits / db.attempts) * 100) : 0;
@@ -3828,6 +3891,10 @@ body.in-round:is([data-mode=name],[data-mode=scales]) .stage-top .prompt-text{fo
           return `<div class="weak-item"><span>String ${sName} (${parsed.s + 1})${tTag} · <b>${nameOf(parsed.pc)}</b></span><span style="color:var(--bad)">${miss}/${att} missed</span></div>`;
         }).join('')
       : `<div style="color:var(--muted)">No misses logged yet. Keep practicing!</div>`;
+    const slow = slowSpots().slice(0, 6);
+    $('slowList').innerHTML = slow.length
+      ? slow.map(x => `<div class="weak-item"><span>String ${curTuning().names[x.s]} (${x.s + 1}) · <b>${nameOf(x.pc)}</b></span><span style="color:var(--accent)">${(x.avg / 1000).toFixed(1)}s</span></div>`).join('')
+      : `<div style="color:var(--muted)">Nothing stands out yet.</div>`;
   }
 
   // Sync UI Toggles & Selects
@@ -4238,7 +4305,7 @@ body.in-round:is([data-mode=name],[data-mode=scales]) .stage-top .prompt-text{fo
   $('showNotesBtn').onclick = () => { state.showNotes = !state.showNotes; saveDB(); syncToggles(); renderBoard(); };
   $('flatsBtn').onclick = () => { state.useFlats = !state.useFlats; saveDB(); populateTuningSelects(); syncToggles(); renderBoard(); renderRef(); };
   $('autoNextBtn').onclick = () => { state.autoNext = !state.autoNext; if (!state.autoNext) clearAutoTimers(); saveDB(); syncToggles(); };
-  $('voiceBtn').onclick = () => { voiceOn = !voiceOn; store('fretlab-voice', voiceOn ? 1 : 0); if (!voiceOn && window.speechSynthesis) speechSynthesis.cancel(); showVoice(); };
+  $('voiceBtn').onclick = () => { voiceOn = !voiceOn; store('fretlab-voice', voiceOn ? 1 : 0); if (voiceOn) { voiceUnlocked = true; speak('Voice on'); } else hush(); showVoice(); };
   const viewMenu = open => { $('viewMenu').hidden = !open; $('viewBtn').setAttribute('aria-expanded', open); };
   $('viewBtn').onclick = () => viewMenu($('viewMenu').hidden);
   $('viewMenu').onclick = e => { const b = e.target.closest('[data-v]'); if (b) { setView(b.dataset.v); viewMenu(false); } };
